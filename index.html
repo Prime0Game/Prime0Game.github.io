@@ -29,6 +29,51 @@ footer{text-align:center;color:#7180a2;font-size:10px;padding:32px 0 0}
 @media(max-width:1050px){:root{--sidebar:210px}main{padding:0 22px 55px}.game-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:720px){.app{display:block}aside{position:fixed;left:-260px;width:246px;transition:left .25s;box-shadow:15px 0 50px #0007}aside.open{left:0}.mobile-brand{display:block}.topbar{height:68px}.topbar .search-wrap{max-width:none}.topbar .profile-btn span:last-child{display:none}main{padding:0 14px 45px}.page{padding-top:17px}.hero{padding:25px 21px;min-height:260px}.hero:after{right:1%;top:35%}.stats{grid-template-columns:repeat(2,1fr);gap:8px}.stat{padding:12px}.stat strong{font-size:18px}.game-grid{grid-template-columns:1fr 1fr;gap:10px}.game-art{height:100px}.game-info{padding:10px}.game-info h3{font-size:12px}.game-info p{font-size:10px}.feature-row{grid-template-columns:1fr}.section-head h2{font-size:14px}}
 @media(max-width:420px){.game-grid{grid-template-columns:1fr}.game-art{height:125px}.top-actions{gap:5px}.icon-btn{width:34px;height:34px}.search{font-size:12px}.mem-grid{grid-template-columns:repeat(4,55px)}.mem-tile{height:54px}.tile-grid{grid-template-columns:repeat(4,54px)}.tile{height:54px}}
+
+/* PRIME0GAME VISUAL POLISH */
+:root{--cyan:#68efff;--violet:#a48bff;--pink:#ff78c4;--line:#344263}
+body{background-color:#070a15;background-image:radial-gradient(ellipse at 76% 8%,#273c7650,transparent 34%),radial-gradient(ellipse at 15% 65%,#0b596329,transparent 38%),linear-gradient(110deg,rgba(5,8,19,.91),rgba(7,10,24,.82)),url('https://yastatic.net/s3/plusgaming-api/landing/egs/screenshot/retouch/rocket_league_retouch_screenshot_1920x1080.webp');background-size:auto,auto,auto,cover;background-position:center,center,center,center;background-attachment:fixed}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.22;background-image:radial-gradient(#9beeff 1px,transparent 1px),radial-gradient(#a78bfa 1px,transparent 1px);background-size:83px 83px,137px 137px;background-position:0 0,40px 60px}
+aside{background:linear-gradient(180deg,rgba(8,13,29,.97),rgba(7,10,22,.94));border-right:1px solid #6b83b02a;box-shadow:12px 0 45px #0002}
+.brand{font-size:20px;letter-spacing:1.6px;text-shadow:0 0 25px #5ee7f544}.brand b{color:var(--cyan);text-shadow:0 0 18px #5ee7f5}
+.side-label{color:#7182a9;font-size:9px;letter-spacing:2.4px}
+.nav button{border-radius:12px;padding:12px 13px;transition:background .2s,border-color .2s,transform .2s,color .2s}
+.nav button:hover{transform:translateX(3px);background:#1b2945}.nav button.active{background:linear-gradient(100deg,#18374b99,#24284b99);border-color:#5ee7f53d;box-shadow:inset 3px 0 0 var(--cyan),0 6px 20px #0002}
+.ico{font-size:17px}
+.avatar{box-shadow:0 0 22px #6de8f544}
+.topbar{position:sticky;top:0;z-index:8;background:linear-gradient(180deg,#090e1deF,#090e1dcf);backdrop-filter:blur(18px);border-bottom-color:#8194c01f}
+.search{border-radius:13px;background:#111a2dcc;border-color:#53668a4d;transition:.2s}.search:focus{box-shadow:0 0 0 3px #5ee7f51c;border-color:#68efff99}
+.icon-btn,.profile-btn{border-radius:12px;background:linear-gradient(145deg,#17233c,#10182a);border-color:#7184a12d;transition:.2s}.icon-btn:hover,.profile-btn:hover{transform:translateY(-2px);box-shadow:0 6px 20px #0004;border-color:#68efff80}
+.hero{min-height:320px;padding:44px;border-radius:23px;border-color:#8ba5dc38;box-shadow:0 24px 70px #0005,inset 0 1px #ffffff18;background:linear-gradient(100deg,#0d1730f5 0%,#111b36db 43%,#111a3470 100%),radial-gradient(ellipse at 80% 25%,#8d7aff70,transparent 43%),url('https://yastatic.net/s3/plusgaming-api/landing/egs/screenshot/retouch/rocket_league_retouch_screenshot_1920x1080.webp') center 53%/cover}
+.hero:before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,#8cecff0b 55%,transparent 72%);pointer-events:none}
+.hero:after{right:5%;top:4%;color:#ffffff0b;text-shadow:0 0 55px #8e7aff20}
+.hero-content{max-width:620px}.eyebrow{letter-spacing:3.3px;text-shadow:0 0 16px #5ee7f555}
+h1{letter-spacing:-1.6px;text-shadow:0 8px 35px #0004}.hero p{font-size:14.5px;color:#c2cce2}
+.btn{border-radius:11px;padding:12px 18px;box-shadow:0 6px 20px #5ee7f51c;transition:transform .2s,filter .2s,box-shadow .2s}.btn:hover{box-shadow:0 9px 28px #5ee7f53b;transform:translateY(-2px)}.btn.ghost{box-shadow:none;background:linear-gradient(145deg,#202c49,#151f37);border-color:#8194bd38}.btn.ghost:hover{border-color:#68efff88;box-shadow:0 8px 22px #0003}
+.stats{gap:13px;margin:18px 0 34px}.stat{position:relative;overflow:hidden;border-radius:15px;padding:17px 18px;background:linear-gradient(145deg,#18243edb,#0d1528e8);border-color:#7b91bd2b;box-shadow:0 9px 25px #0002,inset 0 1px #ffffff0b;transition:.2s}.stat:after{content:"";position:absolute;width:90px;height:90px;right:-40px;top:-48px;border-radius:50%;background:#65e8ff12;filter:blur(4px)}.stat:hover{transform:translateY(-3px);border-color:#69e8f64d}.stat strong{font-size:23px;text-shadow:0 0 22px #68efff22}.stat span{letter-spacing:1.1px;font-size:9px;font-weight:800;color:#9eaccb}
+.section-head{margin:32px 0 17px}.section-head h2{letter-spacing:1px}.section-head p{font-size:12px}
+.game-grid{gap:17px}.game-card{position:relative;border-radius:17px;background:linear-gradient(145deg,#18233beF,#0d1426f5);border-color:#7d91b52d;box-shadow:0 10px 28px #0002,inset 0 1px #ffffff0a}.game-card:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(135deg,#ffffff08,transparent 35%);opacity:.7}.game-card:hover{transform:translateY(-6px);border-color:#70e8f477;box-shadow:0 18px 38px #0005,0 0 25px #5ee7f510}
+.game-art{height:142px;isolation:isolate}.game-art:before{width:190px;height:190px;border-color:#ffffff26;box-shadow:0 0 0 25px #ffffff08,0 0 0 52px #ffffff05,0 0 45px #ffffff12;animation:artOrbit 16s linear infinite}.game-art:after{content:"";position:absolute;width:75%;height:1px;background:linear-gradient(90deg,transparent,#ffffff44,transparent);transform:rotate(-25deg);top:50%;left:12%;opacity:.6}
+@keyframes artOrbit{to{transform:rotate(360deg)}}
+.game-art .emoji{font-size:54px;filter:drop-shadow(0 10px 14px #0009);transition:transform .25s}.game-card:hover .game-art .emoji{transform:translateY(-5px) scale(1.12)}
+.game-art.cyan{background:radial-gradient(ellipse at 50% 42%,#1b7785,#14233e 67%,#10182b)}.game-art.pink{background:radial-gradient(ellipse at 50% 42%,#87416f,#342043 65%,#14182e)}.game-art.green{background:radial-gradient(ellipse at 50% 42%,#258768,#173c3d 65%,#111c30)}.game-art.gold{background:radial-gradient(ellipse at 50% 42%,#947332,#4b3b32 65%,#171b31)}.game-art.blue{background:radial-gradient(ellipse at 50% 42%,#466dc1,#26365f 65%,#11172f)}
+.game-tag{letter-spacing:1.3px;border-radius:7px;background:#080e1de0;border-color:#ffffff2b;color:#d9e8ff}
+.fav{width:32px;height:32px;border:1px solid #ffffff20;backdrop-filter:blur(10px);font-size:16px;transition:.2s}.fav:hover{transform:scale(1.1);background:#341e3c}.fav.on{color:#ff83c4;text-shadow:0 0 12px #ff69b4}
+.game-info{padding:15px}.game-info h3{font-size:14px;letter-spacing:.1px}.game-info p{font-size:11.5px;color:#aab6d1;min-height:36px}.game-meta small{font-size:10px;letter-spacing:.2px}
+.play-btn{border-radius:9px;background:linear-gradient(120deg,#203957,#24294c);border-color:#6b91b44d;padding:9px 12px;transition:.2s}.play-btn:hover{background:linear-gradient(120deg,#174a5a,#30345f);box-shadow:0 0 18px #5ee7f522}
+.feature{border-radius:17px;background:linear-gradient(145deg,#17223be8,#0e1629f2);border-color:#8094bb2c;box-shadow:0 10px 28px #0002}.feature h3{letter-spacing:.8px}.progress{height:8px;background:#293752}.progress i{box-shadow:0 0 12px #5ee7f577;border-radius:9px}
+.panel{border-radius:18px;background:linear-gradient(145deg,#17223beF,#0e1629f5);border-color:#8194bb30;box-shadow:0 14px 35px #0002,inset 0 1px #ffffff09}
+.chip{padding:9px 15px;border-radius:10px;transition:.2s}.chip.active{box-shadow:0 0 18px #5ee7f51c}
+.modal{border-radius:22px;background:linear-gradient(145deg,#17223b,#0b1224);border-color:#8ca5d044;box-shadow:0 30px 100px #000b,0 0 45px #5ee7f512}.overlay{background:#030611e8}.close{border-radius:10px;transition:.2s}.close:hover{background:#733d5c;border-color:#ff78c4}
+.game-stage{padding:28px 8px}.react-box{border:1px solid #ffffff16;box-shadow:inset 0 1px #ffffff10;border-radius:16px;transition:background .2s}.mem-tile{border-radius:12px;box-shadow:inset 0 1px #ffffff15;transition:transform .15s,background .15s}.mem-tile:not(:disabled):hover{transform:translateY(-2px);border-color:var(--cyan)}
+.tile{box-shadow:inset 0 1px #ffffff1a,0 5px 12px #0003}
+.toast{border-radius:13px;background:linear-gradient(145deg,#1d3150,#111d34);border-color:#69e8f65c;box-shadow:0 12px 32px #0006}
+footer{letter-spacing:1.3px;color:#8391b1}
+body.light{background-image:radial-gradient(ellipse at 76% 8%,#b4c8ee80,transparent 34%),linear-gradient(#e9eff8ed,#e9eff8ed),url('https://yastatic.net/s3/plusgaming-api/landing/egs/screenshot/retouch/rocket_league_retouch_screenshot_1920x1080.webp')}
+body.light .topbar{background:#edf3f8eF}body.light .hero{color:white}body.light .game-info p{color:#5d6984}body.light .stat span{color:#58647e}body.light .feature p,body.light .panel p{color:#58647e}body.light .game-card{background:linear-gradient(145deg,#fff,#edf3fb)}body.light .panel,body.light .feature{background:linear-gradient(145deg,#fff,#edf3fb)}
+@media(max-width:720px){.hero{min-height:275px;padding:27px 22px;border-radius:18px}.game-art{height:112px}.game-grid{gap:11px}.game-card:hover{transform:translateY(-2px)}.stats{gap:9px;margin-bottom:27px}.section-head{margin-top:27px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+
 </style>
 </head>
 <body>
