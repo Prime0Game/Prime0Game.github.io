@@ -1,0 +1,9 @@
+{
+  "name": "Prime0Game Launcher",
+  "short_name": "Prime0Game",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#080b17",
+  "theme_color": "#080b17",
+  "description": "Dein persönlicher Gaming Launcher mit kostenlosen Browsergames."
+}
