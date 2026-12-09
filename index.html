@@ -74,6 +74,15 @@ body.light .topbar{background:#edf3f8eF}body.light .hero{color:white}body.light 
 @media(max-width:720px){.hero{min-height:275px;padding:27px 22px;border-radius:18px}.game-art{height:112px}.game-grid{gap:11px}.game-card:hover{transform:translateY(-2px)}.stats{gap:9px;margin-bottom:27px}.section-head{margin-top:27px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
 
+
+/* WHOLE-SITE EXPERIENCE UPDATE */
+.daily-reward{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-top:16px;margin-top:14px;border-top:1px solid #ffffff16}.daily-reward b,.daily-reward small{display:block}.daily-reward b{font-size:12px}.daily-reward small{font-size:10px;color:var(--muted);margin-top:4px}
+.achievement-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}.achievement{padding:13px;border:1px solid #7184a12b;border-radius:12px;background:#ffffff06;min-width:0}.achievement .medal{font-size:23px}.achievement b{display:block;font-size:11px;margin:7px 0 4px}.achievement small{font-size:10px;line-height:1.45;color:var(--muted)}.achievement.locked{opacity:.48;filter:saturate(.35)}.achievement.unlocked{border-color:#68efff66;background:linear-gradient(145deg,#5ee7f514,#a48bff0c);box-shadow:inset 0 0 22px #5ee7f508}
+.profile-card{flex-wrap:wrap}.profile-identity{flex:1;min-width:150px}.profile-edit{margin-left:auto}.profile-identity h2{font:700 19px Orbitron}.daily-reward .btn:disabled{opacity:.55;filter:grayscale(.7);cursor:default}
+button:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+@media(max-width:720px){.achievement-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.daily-reward{align-items:flex-start;flex-direction:column}.daily-reward .btn{width:100%}.profile-edit{margin-left:0}}
+@media(max-width:390px){.achievement-grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
@@ -99,10 +108,10 @@ body.light .topbar{background:#edf3f8eF}body.light .hero{color:white}body.light 
 <button data-page="settings"><span class="ico">⚙</span>Einstellungen</button>
 <button data-page="about"><span class="ico">ⓘ</span>Über Prime0Game</button>
 </nav>
-<div class="side-bottom"><div class="user-mini"><div class="avatar">P0</div><div><strong style="font-size:12px">Player One</strong><small>Level 1 · Rookie</small></div></div></div>
+<div class="side-bottom"><div class="user-mini"><div class="avatar" data-player-avatar>P0</div><div><strong style="font-size:12px" data-player-name>Player One</strong><small><span data-player-level>Level 1</span> · Rookie</small></div></div></div>
 </aside>
 <main>
-<div class="topbar"><button class="icon-btn" id="menuBtn" aria-label="Menü">☰</button><div class="mobile-brand">PRIME<span style="color:var(--cyan)">0</span>GAME</div><div class="search-wrap"><span>⌕</span><input id="search" class="search" placeholder="Spiele suchen …" autocomplete="off"></div><div class="top-actions"><button class="icon-btn" id="themeBtn" title="Darstellung wechseln">☼</button><button class="icon-btn" id="randomBtn" title="Zufälliges Spiel">⤨</button><button class="profile-btn" data-goto="profile"><span class="avatar">P0</span><span>Player One</span></button></div></div>
+<div class="topbar"><button class="icon-btn" id="menuBtn" aria-label="Menü">☰</button><div class="mobile-brand">PRIME<span style="color:var(--cyan)">0</span>GAME</div><div class="search-wrap"><span>⌕</span><input id="search" class="search" placeholder="Spiele suchen …" autocomplete="off"></div><div class="top-actions"><button class="icon-btn" id="themeBtn" title="Darstellung wechseln">☼</button><button class="icon-btn" id="randomBtn" title="Zufälliges Spiel">⤨</button><button class="profile-btn" data-goto="profile"><span class="avatar" data-player-avatar>P0</span><span data-player-name>Player One</span></button></div></div>
 <section class="page active" id="page-home">
 <div class="hero"><div class="hero-content"><div class="eyebrow">✦ DEINE ARCADE. DEINE REGELN.</div><h1>PLAY <span class="gradient">BEYOND.</span></h1><p>Willkommen in deiner Gaming-Zentrale. Entdecke kleine Browsergames, knacke Rekorde und mach jeden freien Moment zum Playtime-Moment.</p><div class="hero-actions"><button class="btn" data-goto="library">Spiele entdecken&nbsp; →</button><button class="btn ghost" data-goto="missions">Mission ansehen</button></div></div></div>
 <div class="stats"><div class="stat"><strong id="statGames">5</strong><span>SPIELE VERFÜGBAR</span></div><div class="stat"><strong id="statPlayed">0</strong><span>SPIELE GESTARTET</span></div><div class="stat"><strong id="statFav">0</strong><span>FAVORITEN</span></div><div class="stat"><strong id="statLevel">1</strong><span>DEIN LEVEL</span></div></div>
@@ -113,10 +122,10 @@ body.light .topbar{background:#edf3f8eF}body.light .hero{color:white}body.light 
 <section class="page" id="page-library"><div class="section-head"><div><h2>SPIELEBIBLIOTHEK</h2><p>Alle Games an einem Ort.</p></div><small id="resultCount" style="color:var(--muted)">5 Spiele</small></div><div class="filters" id="filters"></div><div class="game-grid" id="libraryGrid"></div></section>
 <section class="page" id="page-discover"><div class="section-head"><div><h2>ENTDECKEN</h2><p>Finde dein nächstes Lieblingsspiel.</p></div></div><div class="panel"><div class="eyebrow">PICK OF THE DAY</div><h2 style="margin-top:12px">🧠 Memory Match</h2><p>Teste dein Gedächtnis und finde alle Paare mit so wenigen Zügen wie möglich.</p><button class="btn" data-play="memory">Jetzt spielen →</button></div><div class="section-head"><div><h2>FÜR DEINE PAUSE</h2><p>Kleine Games, großer Spaß.</p></div></div><div class="game-grid" id="discoverGrid"></div></section>
 <section class="page" id="page-favorites"><div class="section-head"><div><h2>DEINE FAVORITEN</h2><p>Deine gespeicherten Spiele.</p></div></div><div class="game-grid" id="favoritesGrid"></div></section>
-<section class="page" id="page-profile"><div class="panel"><div class="profile-card"><div class="avatar">P0</div><div><h2>Player One</h2><p>Dein Prime0Game Profil · Rookie</p><span class="eyebrow">LEVEL <b id="profileLevel">1</b></span></div></div></div><div class="stats"><div class="stat"><strong id="profilePlayed">0</strong><span>SESSIONS</span></div><div class="stat"><strong id="profileFav">0</strong><span>FAVORITEN</span></div><div class="stat"><strong id="profileXp">0</strong><span>XP GESAMMELT</span></div><div class="stat"><strong>∞</strong><span>PLAYTIME</span></div></div><div class="panel"><h2>Deine Aktivität</h2><p id="profileMessage">Starte dein erstes Spiel, um hier deine Aktivität zu sehen.</p></div></section>
-<section class="page" id="page-missions"><div class="section-head"><div><h2>MISSION CONTROL</h2><p>Erledige kleine Aufgaben und sammle XP.</p></div></div><div class="panel"><div class="eyebrow">TÄGLICHE MISSION</div><h2 style="margin-top:12px">🎯 Warm-up</h2><p>Starte ein beliebiges Spiel. Deine Mission wird automatisch aktualisiert.</p><div class="progress"><i id="missionProgress2"></i></div><strong id="missionText2" style="font-size:12px;color:var(--cyan)">0 / 1 abgeschlossen</strong></div><div class="panel"><div class="eyebrow">DEIN FORTSCHRITT</div><h2 style="margin-top:12px">⚡ XP & Level</h2><p>Für jeden Spielstart bekommst du 25 XP. Sammle XP und steige im Level auf.</p><div class="stage-status" id="xpDisplay">0 XP · Level 1</div></div></section>
+<section class="page" id="page-profile"><div class="panel"><div class="profile-card"><div class="avatar" data-player-avatar>P0</div><div class="profile-identity"><h2 data-player-name>Player One</h2><p>Dein Prime0Game Profil · <span data-player-rank>Rookie</span></p><span class="eyebrow">LEVEL <b id="profileLevel">1</b></span></div><button class="btn ghost profile-edit" id="editProfile">Profil bearbeiten</button></div></div><div class="stats"><div class="stat"><strong id="profilePlayed">0</strong><span>SESSIONS</span></div><div class="stat"><strong id="profileFav">0</strong><span>FAVORITEN</span></div><div class="stat"><strong id="profileXp">0</strong><span>XP GESAMMELT</span></div><div class="stat"><strong>∞</strong><span>PLAYTIME</span></div></div><div class="panel"><h2>Deine Aktivität</h2><p id="profileMessage">Starte dein erstes Spiel, um hier deine Aktivität zu sehen.</p></div></section>
+<section class="page" id="page-missions"><div class="section-head"><div><h2>MISSION CONTROL</h2><p>Erledige kleine Aufgaben und sammle XP.</p></div></div><div class="panel"><div class="eyebrow">TÄGLICHE MISSION</div><h2 style="margin-top:12px">🎯 Warm-up</h2><p>Starte ein beliebiges Spiel. Deine Mission wird automatisch aktualisiert.</p><div class="progress"><i id="missionProgress2"></i></div><strong id="missionText2" style="font-size:12px;color:var(--cyan)">0 / 1 abgeschlossen</strong><div class="daily-reward"><div><b>🎁 Login-Bonus</b><small>Einmal täglich 50 XP abholen.</small></div><button class="btn" id="claimDaily">50 XP abholen</button></div></div><div class="panel"><div class="eyebrow">ACHIEVEMENTS</div><h2 style="margin-top:12px">🏆 Deine Meilensteine</h2><div class="achievement-grid" id="achievementGrid"></div></div><div class="panel"><div class="eyebrow">DEIN FORTSCHRITT</div><h2 style="margin-top:12px">⚡ XP & Level</h2><p>Für jeden Spielstart bekommst du 25 XP. Sammle XP und steige im Level auf.</p><div class="stage-status" id="xpDisplay">0 XP · Level 1</div></div></section>
 <section class="page" id="page-community"><div class="section-head"><div><h2>COMMUNITY HUB</h2><p>Der Treffpunkt für Prime0Game-Spieler.</p></div></div><div class="panel"><div class="eyebrow">COMING TO THE ARCADE</div><h2 style="margin-top:12px">◎ Global Lobby</h2><p>Die Community-Oberfläche ist vorbereitet. Für echte Live-Chats, Accounts und Nachrichten muss ein sicherer Online-Dienst (z. B. Firebase) verbunden werden. Bis dahin ist dieser Bereich eine Vorschau und sendet keine Nachrichten.</p><button class="btn ghost" id="communityInfo">Wie funktioniert das?</button></div><div class="panel"><h2>Community-Regeln</h2><p>Sei freundlich, respektvoll und fair. Keine persönlichen Daten teilen und andere Spieler nicht belästigen.</p></div></section>
-<section class="page" id="page-settings"><div class="section-head"><div><h2>EINSTELLUNGEN</h2><p>Gestalte deinen Launcher.</p></div></div><div class="panel"><div class="setting-row"><div><strong>Helles Design</strong><small>Zwischen dunklem und hellem Modus wechseln.</small></div><input class="switch" type="checkbox" id="lightToggle"></div><div class="setting-row"><div><strong>Intro beim Start</strong><small>Das animierte Prime0Game Intro anzeigen.</small></div><input class="switch" type="checkbox" id="introToggle" checked></div><div class="setting-row"><div><strong>Fortschritt zurücksetzen</strong><small>Sessions, XP und Favoriten lokal löschen.</small></div><button class="btn ghost" id="resetBtn">Zurücksetzen</button></div></div></section>
+<section class="page" id="page-settings"><div class="section-head"><div><h2>EINSTELLUNGEN</h2><p>Gestalte deinen Launcher.</p></div></div><div class="panel"><div class="setting-row"><div><strong>Helles Design</strong><small>Zwischen dunklem und hellem Modus wechseln.</small></div><input class="switch" type="checkbox" id="lightToggle"></div><div class="setting-row"><div><strong>Intro beim Start</strong><small>Das animierte Prime0Game Intro anzeigen.</small></div><input class="switch" type="checkbox" id="introToggle" checked></div><div class="setting-row"><div><strong>App installieren</strong><small>Prime0Game als App auf deinem Gerät nutzen (wenn unterstützt).</small></div><button class="btn ghost" id="installApp" disabled>Installieren</button></div><div class="setting-row"><div><strong>Fortschritt zurücksetzen</strong><small>Sessions, XP und Favoriten lokal löschen.</small></div><button class="btn ghost" id="resetBtn">Zurücksetzen</button></div></div></section>
 <section class="page" id="page-about"><div class="panel"><div class="eyebrow">BUILT FOR PLAYERS</div><h2 style="margin-top:12px">PRIME0GAME</h2><p>Ein unabhängiger Browsergame-Launcher. Entwickelt als eigene Umsetzung mit Inspiration von modernen Gaming-Portalen — mit eigenem Code, eigenem Look und kleinen Spielen direkt im Browser.</p><p><b>Version:</b> 2.0 · <b>Plattform:</b> GitHub Pages · <b>Status:</b> Online</p><p>Die Spiele laufen lokal in deinem Browser. Profilwerte und Favoriten werden auf diesem Gerät gespeichert.</p></div></section>
 <footer>© 2026 PRIME0GAME · MADE FOR PLAYERS, BY PLAYERS · <span style="color:var(--cyan)">PLAY BEYOND.</span></footer>
 </main></div>
@@ -156,5 +165,48 @@ el('lightToggle').onchange=e=>{state.theme=e.target.checked?'light':'dark';apply
 function showIntro(){if(!state.intro){el('intro').classList.add('hide');return}setTimeout(()=>el('intro').classList.add('hide'),1900)}el('skipIntro').onclick=()=>el('intro').classList.add('hide');
 el('introToggle').checked=state.intro;applyTheme();render();showIntro();
 if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+
+/* PRIME0GAME 3.0 — profile, daily rewards, achievements and install support */
+const p0Today=()=>new Date().toLocaleDateString('en-CA');
+let p0Name=localStorage.getItem('p0name')||'Player One';
+let p0Claimed=localStorage.getItem('p0dailyClaim')||'';
+let p0InstallPrompt=null;
+let p0DailyCount=Number(localStorage.getItem('p0dailyCount')||0);
+if(localStorage.getItem('p0dailyDate')!==p0Today()){p0DailyCount=0;localStorage.setItem('p0dailyDate',p0Today());localStorage.setItem('p0dailyCount','0')}
+function p0Initials(name){return name.trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase()||'P0'}
+function p0Rank(){return state.xp>=1000?'Legend':state.xp>=500?'Elite':state.xp>=250?'Veteran':state.xp>=100?'Rookie+':'Rookie'}
+function p0SyncProfile(){
+ document.querySelectorAll('[data-player-name]').forEach(x=>x.textContent=p0Name);
+ document.querySelectorAll('[data-player-avatar]').forEach(x=>x.textContent=p0Initials(p0Name));
+ document.querySelectorAll('[data-player-level]').forEach(x=>x.textContent='Level '+level());
+ document.querySelectorAll('[data-player-rank]').forEach(x=>x.textContent=p0Rank());
+}
+function p0Achievements(){
+ const items=[
+  ['🎮','Erster Start','Starte dein erstes Spiel.',state.played>=1],
+  ['⭐','Stammspieler','Starte 10 Spiele.',state.played>=10],
+  ['💎','Favoritensammler','Speichere 3 Favoriten.',state.favs.length>=3],
+  ['⚡','XP-Jäger','Sammle 250 XP.',state.xp>=250],
+  ['👑','High Level','Erreiche Level 5.',level()>=5],
+  ['🔥','Daily Player','Starte heute 3 Spiele.',p0DailyCount>=3]
+ ];
+ const root=el('achievementGrid');if(!root)return;
+ root.innerHTML=items.map(([ico,name,desc,done])=>'<div class="achievement '+(done?'unlocked':'locked')+'"><span class="medal">'+ico+'</span><b>'+name+(done?' ✓':'')+'</b><small>'+desc+'</small></div>').join('');
+}
+function p0DailyUI(){
+ const b=el('claimDaily');if(!b)return;
+ const claimed=p0Claimed===p0Today();b.disabled=claimed;b.textContent=claimed?'Heute abgeholt ✓':'50 XP abholen';
+}
+const p0OriginalUpdateStats=updateStats;
+updateStats=function(){p0OriginalUpdateStats();p0SyncProfile();p0Achievements();p0DailyUI()};
+const p0OriginalLaunch=launch;
+launch=function(id){if(localStorage.getItem('p0dailyDate')!==p0Today()){p0DailyCount=0;localStorage.setItem('p0dailyDate',p0Today())}p0DailyCount++;localStorage.setItem('p0dailyCount',String(p0DailyCount));p0OriginalLaunch(id);p0Achievements()};
+el('editProfile').addEventListener('click',()=>{const next=prompt('Wie möchtest du im Spiel heißen? (max. 20 Zeichen)',p0Name);if(next===null)return;const clean=next.trim().replace(/[<>]/g,'').slice(0,20);if(!clean){toast('Bitte gib einen Namen ein.');return}p0Name=clean;localStorage.setItem('p0name',p0Name);p0SyncProfile();toast('Profilname aktualisiert!')});
+el('claimDaily').addEventListener('click',()=>{if(p0Claimed===p0Today())return;p0Claimed=p0Today();localStorage.setItem('p0dailyClaim',p0Claimed);state.xp+=50;save();updateStats();toast('Tagesbonus: +50 XP. Viel Spaß!')});
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();p0InstallPrompt=e;const b=el('installApp');if(b){b.disabled=false;b.textContent='Installieren'}});el('installApp').addEventListener('click',async()=>{if(!p0InstallPrompt){toast('Nutze im Browser-Menü „App installieren“ oder „Zum Startbildschirm“.');return}p0InstallPrompt.prompt();await p0InstallPrompt.userChoice;p0InstallPrompt=null;el('installApp').disabled=true;el('installApp').textContent='Angefragt'});
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();el('search').focus()}});
+const p0OriginalReset=el('resetBtn').onclick;
+el('resetBtn').onclick=()=>{if(confirm('Wirklich deinen lokalen Fortschritt, XP, Favoriten und Statistiken löschen?')){state.played=0;state.xp=0;state.favs=[];p0DailyCount=0;localStorage.setItem('p0dailyCount','0');localStorage.removeItem('p0dailyClaim');p0Claimed='';save();render();toast('Dein lokaler Fortschritt wurde zurückgesetzt.')}};
+p0SyncProfile();p0Achievements();p0DailyUI();
 </script>
 </body></html>
