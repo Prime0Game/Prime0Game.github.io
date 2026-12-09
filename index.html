@@ -83,6 +83,16 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-o
 @media(max-width:720px){.achievement-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.daily-reward{align-items:flex-start;flex-direction:column}.daily-reward .btn{width:100%}.profile-edit{margin-left:0}}
 @media(max-width:390px){.achievement-grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* Prime0 Basketball console-style presentation */
+.bb-shell{display:flex;flex-direction:column;gap:12px;color:#eef6ff}
+.bb-hud{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 15px;border:1px solid #ffffff20;border-radius:14px;background:linear-gradient(110deg,#14243d,#0b1425);box-shadow:0 10px 30px #0005}
+.bb-hud small{display:block;color:#62d8ff;font-size:9px;letter-spacing:2px;font-weight:900}.bb-hud b{display:block;font-size:16px;letter-spacing:1px}.bb-clock{font-size:27px;font-weight:950;color:#fff;font-variant-numeric:tabular-nums}.bb-stat{font-size:10px;color:#9eb3ce;text-align:right}.bb-stat b{color:#fff;font-size:14px}
+#bbCourt{display:block;width:100%;border-radius:14px;border:1px solid #ffffff24;background:#101b30;box-shadow:inset 0 0 40px #0008}
+.bb-meter-wrap{padding:0 3px}.bb-meter-label{display:flex;justify-content:space-between;font-size:10px;letter-spacing:1px;color:#a8bed8;margin-bottom:6px}.bb-meter-label b{color:#7df2b1}.bb-meter{height:12px;border-radius:20px;background:#24344a;position:relative;overflow:hidden}.bb-meter:after{content:"";position:absolute;left:72%;width:18%;top:0;bottom:0;background:#39d98a55;border-left:1px solid #7df2b1;border-right:1px solid #7df2b1}.bb-meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff6c48,#ffd166,#62e6a3);border-radius:20px;position:relative;z-index:1}
+.bb-controls{display:flex;gap:9px;justify-content:center}.bb-controls .btn{flex:1;min-height:44px;font-size:12px}.bb-controls .primary{background:linear-gradient(135deg,#ff8b38,#ed4b31);color:white;border:0;box-shadow:0 6px 20px #ed4b3155}.bb-help{font-size:11px;color:#9fb0c6;text-align:center;line-height:1.5}.bb-shell .stage-status{margin:0;text-align:center}
+@media(max-width:520px){.bb-hud{padding:9px}.bb-hud b{font-size:12px}.bb-clock{font-size:22px}.bb-controls .btn{font-size:10px;padding:10px 5px}}
+
 </style>
 </head>
 <body>
@@ -132,6 +142,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-o
 <div class="overlay" id="gameOverlay"><div class="modal"><div class="modal-head"><h2 id="modalTitle">GAME</h2><button class="close" id="closeGame">✕</button></div><div class="game-stage" id="gameStage"></div></div></div><div class="toast" id="toast"></div>
 <script>
 const games=[
+{id:'basketball',name:'Prime0 Basketball',desc:'Werde zum Court-Star: Dribbeln, zielen und unter Zeitdruck Körbe werfen.',emoji:'🏀',category:'Sport',tag:'SPORT SIM',color:'orange'},
 {id:'reaction',name:'Reaction Rush',desc:'Teste deine Reflexe. Wie schnell reagierst du auf Grün?',emoji:'⚡',category:'Skill',tag:'REFLEX',color:'cyan'},
 {id:'number',name:'Number Hunter',desc:'Finde die geheime Zahl mit möglichst wenigen Versuchen.',emoji:'🔢',category:'Puzzle',tag:'BRAIN',color:'blue'},
 {id:'memory',name:'Memory Match',desc:'Finde alle Emoji-Paare und trainiere dein Gedächtnis.',emoji:'🧠',category:'Puzzle',tag:'CLASSIC',color:'pink'},
@@ -153,8 +164,8 @@ function navigate(page){state.page=page;document.querySelectorAll('.page').forEa
 document.addEventListener('click',e=>{let nav=e.target.closest('[data-page]'),go=e.target.closest('[data-goto]'),play=e.target.closest('[data-play]'),fav=e.target.closest('[data-fav]'),filter=e.target.closest('[data-filter]');if(nav)navigate(nav.dataset.page);if(go)navigate(go.dataset.goto);if(play)launch(play.dataset.play);if(fav){let id=fav.dataset.fav;state.favs=state.favs.includes(id)?state.favs.filter(x=>x!==id):[...state.favs,id];save();render();toast(state.favs.includes(id)?'Zu Favoriten hinzugefügt':'Aus Favoriten entfernt')}if(filter){state.filter=filter.dataset.filter;render()}});
 el('search').addEventListener('input',e=>{state.query=e.target.value;if(state.page!=='library')navigate('library');render()});
 el('menuBtn').onclick=()=>el('sidebar').classList.toggle('open');el('themeBtn').onclick=()=>{state.theme=state.theme==='dark'?'light':'dark';applyTheme();save()};function applyTheme(){document.body.classList.toggle('light',state.theme==='light');el('lightToggle').checked=state.theme==='light'}el('randomBtn').onclick=()=>launch(games[Math.floor(Math.random()*games.length)].id);
-function launch(id){let g=games.find(x=>x.id===id);if(!g)return;clearTimeout(gameTimer);state.played++;state.xp+=25;save();updateStats();el('modalTitle').textContent=g.emoji+' '+g.name.toUpperCase();el('gameOverlay').classList.add('show');({reaction:reactionGame,number:numberGame,memory:memoryGame,'2048':game2048,clicker:clickerGame}[id])(); }
-function closeGame(){el('gameOverlay').classList.remove('show');clearTimeout(gameTimer)}el('closeGame').onclick=closeGame;el('gameOverlay').addEventListener('click',e=>{if(e.target===el('gameOverlay'))closeGame()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeGame()});
+function launch(id){let g=games.find(x=>x.id===id);if(!g)return;clearTimeout(gameTimer);state.played++;state.xp+=25;save();updateStats();el('modalTitle').textContent=g.emoji+' '+g.name.toUpperCase();el('gameOverlay').classList.add('show');({reaction:reactionGame,number:numberGame,memory:memoryGame,'2048':game2048,clicker:clickerGame,basketball:basketballGame}[id])(); }
+function closeGame(){el('gameOverlay').classList.remove('show');clearTimeout(gameTimer);if(window.p0BasketballRAF)cancelAnimationFrame(window.p0BasketballRAF);window.p0BasketballRAF=0}el('closeGame').onclick=closeGame;el('gameOverlay').addEventListener('click',e=>{if(e.target===el('gameOverlay'))closeGame()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeGame()});
 function stage(html){el('gameStage').innerHTML=html}function status(t){let x=el('stageStatus');if(x)x.textContent=t}
 function reactionGame(){stage('<p>Warte auf das grüne Signal. Klicke erst, wenn es erscheint!</p><div class="react-box" id="reactBox">Bereit?</div><div class="stage-controls"><button class="btn" id="reactStart">Start</button></div><div class="stage-status" id="stageStatus">Nicht zu früh klicken …</div>');let box=el('reactBox'),btn=el('reactStart'),s='idle',start=0;btn.onclick=()=>{s='wait';btn.disabled=true;box.className='react-box wait';box.textContent='WARTEN …';gameTimer=setTimeout(()=>{s='ready';start=performance.now();box.className='react-box ready';box.textContent='JETZT!'},1200+Math.random()*2800)};box.onclick=()=>{if(s==='wait'){clearTimeout(gameTimer);s='idle';box.className='react-box';box.textContent='Zu früh!';status('Zu früh geklickt. Versuch es erneut.');btn.disabled=false}else if(s==='ready'){let ms=Math.round(performance.now()-start);s='done';status('Deine Zeit: '+ms+' ms'+(ms<250?' — unglaublich!':''));btn.disabled=false;btn.textContent='Nochmal'}}}
 function numberGame(){let n=Math.floor(Math.random()*100)+1,tries=0;stage('<p>Errate die Zahl zwischen 1 und 100.</p><div class="stage-big">?</div><div class="stage-controls"><input class="stage-input" id="guessInput" type="number" min="1" max="100" placeholder="Dein Tipp"><button class="btn" id="guessBtn">Raten</button></div><div class="stage-status" id="stageStatus">0 Versuche</div>');function check(){let v=Number(el('guessInput').value);if(!Number.isInteger(v)||v<1||v>100){status('Bitte eine Zahl von 1 bis 100 eingeben.');return}tries++;if(v===n){status('🎉 Richtig! '+tries+' Versuch(e).');el('guessBtn').disabled=true}else status((v<n?'⬆️ Zu niedrig':'⬇️ Zu hoch')+' · Versuch '+tries);el('guessInput').value='';el('guessInput').focus()}el('guessBtn').onclick=check;el('guessInput').onkeydown=e=>{if(e.key==='Enter')check()}}
@@ -208,5 +219,51 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
 const p0OriginalReset=el('resetBtn').onclick;
 el('resetBtn').onclick=()=>{if(confirm('Wirklich deinen lokalen Fortschritt, XP, Favoriten und Statistiken löschen?')){state.played=0;state.xp=0;state.favs=[];p0DailyCount=0;localStorage.setItem('p0dailyCount','0');localStorage.removeItem('p0dailyClaim');p0Claimed='';save();render();toast('Dein lokaler Fortschritt wurde zurückgesetzt.')}};
 p0SyncProfile();p0Achievements();p0DailyUI();
+
+function basketballGame(){
+ const duration=60;let time=duration,score=0,shots=0,hits=0,playerX=.5,ball=null,aim=0,power=0,powerDir=1,active=true,last=performance.now(),raf=0;
+ stage('<div class="bb-shell"><div class="bb-hud"><div><small>PRIME LEAGUE · EXHIBITION</small><b id="bbScore">HOME 00 — 00 AWAY</b></div><div class="bb-clock" id="bbClock">1:00</div><div class="bb-stat">TREFFER <b id="bbHits">0/0</b></div></div><canvas id="bbCourt" aria-label="Basketball-Spielfeld"></canvas><div class="bb-meter-wrap"><div class="bb-meter-label"><span>WURF-TIMING</span><b id="bbTiming">PERFEKT-BEREICH</b></div><div class="bb-meter"><i id="bbPower"></i><span></span></div></div><div class="bb-controls"><button class="btn" id="bbLeft">◀ LINKS</button><button class="btn primary" id="bbShoot">🏀 WERFEN</button><button class="btn" id="bbRight">RECHTS ▶</button></div><div class="bb-help">Bewegen: A / D oder ← / → · Werfen: LEERTASTE · Je näher das Timing an der grünen Zone, desto besser!</div><div class="stage-status" id="bbStatus">Bewege dich auf dem Court und wirf auf den Korb!</div></div>');
+ const canvas=el('bbCourt'),ctx=canvas.getContext('2d');let w=900,h=470,dpr=1;
+ function resize(){const rect=canvas.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);w=Math.max(320,rect.width);h=Math.max(300,Math.min(470,w*.52));canvas.width=w*dpr;canvas.height=h*dpr;canvas.style.height=h+'px';ctx.setTransform(dpr,0,0,dpr,0,0)}
+ resize();window.addEventListener('resize',resize);
+ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+ function draw(){
+  ctx.clearRect(0,0,w,h);
+  const sky=ctx.createLinearGradient(0,0,0,h);sky.addColorStop(0,'#101d39');sky.addColorStop(.5,'#182b4b');sky.addColorStop(1,'#080e1d');ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
+  // arena lights and crowd
+  for(let i=0;i<18;i++){let x=i*w/18;ctx.fillStyle=i%2?'#253957':'#1c304e';ctx.fillRect(x,65,w/18-2,70);ctx.fillStyle='rgba(90,190,255,.16)';ctx.fillRect(x+4,18,3,32)}
+  // court perspective
+  ctx.beginPath();ctx.moveTo(w*.08,h*.34);ctx.lineTo(w*.92,h*.34);ctx.lineTo(w*.99,h*.98);ctx.lineTo(w*.01,h*.98);ctx.closePath();let wood=ctx.createLinearGradient(0,h*.34,0,h);wood.addColorStop(0,'#bd7945');wood.addColorStop(1,'#7c3e29');ctx.fillStyle=wood;ctx.fill();
+  ctx.strokeStyle='rgba(255,235,205,.72)';ctx.lineWidth=3;ctx.stroke();
+  ctx.beginPath();ctx.moveTo(w*.5,h*.34);ctx.lineTo(w*.5,h*.98);ctx.stroke();
+  ctx.beginPath();ctx.ellipse(w*.5,h*.72,w*.14,h*.18,0,0,Math.PI*2);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(w*.12,h*.52);ctx.lineTo(w*.88,h*.52);ctx.stroke();
+  // key and hoop
+  const hx=w*.79,hy=h*.39;ctx.fillStyle='#d9e8f4';ctx.fillRect(hx+22,hy-45,8,90);ctx.strokeStyle='#ff6b35';ctx.lineWidth=5;ctx.beginPath();ctx.ellipse(hx,hy,28,8,0,0,Math.PI*2);ctx.stroke();ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(hx-25,hy+2);ctx.lineTo(hx-14,hy+38);ctx.lineTo(hx+14,hy+38);ctx.lineTo(hx+25,hy+2);ctx.stroke();
+  // player shadow and stylized player
+  const px=w*(.12+playerX*.58),py=h*.79;ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(px,py+27,25,8,0,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='#101827';ctx.lineWidth=10;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(px-7,py+5);ctx.lineTo(px-13,py+26);ctx.moveTo(px+7,py+5);ctx.lineTo(px+13,py+26);ctx.stroke();
+  ctx.fillStyle='#24b8e9';ctx.beginPath();ctx.roundRect(px-17,py-29,34,39,8);ctx.fill();ctx.fillStyle='#eaf6ff';ctx.font='bold 14px Arial';ctx.textAlign='center';ctx.fillText('P0',px,py-5);
+  ctx.fillStyle='#d99a70';ctx.beginPath();ctx.arc(px,py-39,12,0,Math.PI*2);ctx.fill();ctx.fillStyle='#172033';ctx.beginPath();ctx.arc(px,py-43,12,Math.PI,Math.PI*2);ctx.fill();
+  // aiming guide
+  ctx.setLineDash([6,7]);ctx.strokeStyle='rgba(255,255,255,.45)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(px+12,py-28);ctx.quadraticCurveTo((px+hx)/2,hy-120,hx,hy-8);ctx.stroke();ctx.setLineDash([]);
+  if(ball){const t=ball.t, bx=ball.x+(hx-ball.x)*t, by=ball.y+(hy-10-ball.y)*t-Math.sin(t*Math.PI)*h*.34;ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(bx+8,hy+22,13*(1-t*.5),5,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#f28a28';ctx.beginPath();ctx.arc(bx,by,12*(1-t*.25),0,Math.PI*2);ctx.fill();ctx.strokeStyle='#63351b';ctx.lineWidth=2;ctx.beginPath();ctx.arc(bx,by,12*(1-t*.25),0,Math.PI*2);ctx.moveTo(bx-10,by);ctx.quadraticCurveTo(bx,by-5,bx+10,by);ctx.moveTo(bx,by-11);ctx.lineTo(bx,by+11);ctx.stroke()}
+  ctx.textAlign='left';ctx.fillStyle='rgba(255,255,255,.8)';ctx.font='bold 11px Arial';ctx.fillText('PRIME ARENA',18,24);
+ }
+ function updateHUD(){el('bbScore').textContent='HOME '+String(score).padStart(2,'0')+' — 00 AWAY';el('bbClock').textContent=Math.floor(time/60)+':'+String(Math.ceil(time%60)).padStart(2,'0');el('bbHits').textContent=hits+'/'+shots}
+ function move(d){if(!active)return;playerX=clamp(playerX+d*.075,0,1)}
+ function shoot(){
+  if(!active||ball)return;shots++;let sweet=power>=.72&&power<=.9;let distance=Math.abs((.12+playerX*.58)-.79);let chance=clamp((sweet?.92:.48)-distance*.38,.12,.94);let made=Math.random()<chance;ball={t:0,x:w*(.12+playerX*.58)+8,y:h*.79-28,made};el('bbStatus').textContent=sweet?'Sauberes Release! 🟢':'Wurf abgegeben – Timing entscheidet!';updateHUD();
+ }
+ function finishShot(){if(ball&&ball.t>=1){if(ball.made){let dist=Math.abs((.12+playerX*.58)-.79);let pts=dist>.3?3:2;score+=pts;hits++;el('bbStatus').textContent='🔥 KORB! +'+pts+' PUNKTE';}else el('bbStatus').textContent='Knapp vorbei! Weiter versuchen.';ball=null;updateHUD()}}
+ function tick(now){if(!active)return;let dt=Math.min(.05,(now-last)/1000);last=now;time=Math.max(0,time-dt);power+=powerDir*dt*.9;if(power>1){power=1;powerDir=-1}if(power<0){power=0;powerDir=1}el('bbPower').style.width=(power*100)+'%';if(ball){ball.t+=dt*1.45;finishShot()}if(Math.floor(time)!==tick.lastSec){tick.lastSec=Math.floor(time);updateHUD()}draw();if(time<=0){active=false;el('bbStatus').innerHTML='⏱️ ZEIT ABGELAUFEN · Ergebnis: <b>'+score+' Punkte</b> · '+hits+' Treffer aus '+shots+' Würfen';el('bbShoot').textContent='NOCHMAL SPIELEN';el('bbShoot').onclick=()=>basketballGame();return}window.p0BasketballRAF=requestAnimationFrame(tick)}
+ tick.lastSec=60;
+ el('bbLeft').onclick=()=>move(-1);el('bbRight').onclick=()=>move(1);el('bbShoot').onclick=shoot;
+ const key=e=>{if(!el('gameOverlay').classList.contains('show'))return;if(['ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();if(e.key==='ArrowLeft'||e.key.toLowerCase()==='a')move(-1);if(e.key==='ArrowRight'||e.key.toLowerCase()==='d')move(1);if(e.code==='Space')shoot()};
+ document.addEventListener('keydown',key);
+ const oldClose=closeGame; // key listener is harmless while the overlay is closed
+ updateHUD();draw();window.p0BasketballRAF=requestAnimationFrame(tick);
+}
+
 </script>
 </body></html>
