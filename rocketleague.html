@@ -15,7 +15,7 @@ canvas{width:100%;display:block;border-radius:10px;background:#176b43;touch-acti
 .controls{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}
 button{border:1px solid #36536d;background:#18334e;color:white;border-radius:12px;padding:13px 8px;font-weight:800;font-size:15px;cursor:pointer;touch-action:none}
 button:active{background:#2875a8}button.boost{background:#d99b18;color:#111;border-color:#f5c34b}button.reset{background:#087fc0}
-small{color:#b6c8d9;display:block;margin-top:12px;line-height:1.5}
+small{color:#b6c8d9;display:block;margin-top:12px;line-height:1.5}.online{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}.online input{min-width:120px;flex:1;background:#091a2b;color:white;border:1px solid #36536d;border-radius:10px;padding:12px}.online-status{color:#a9d8f4;font-size:13px;width:100%}.camera{background:#28506c}
 @media(max-width:560px){.controls{grid-template-columns:repeat(3,1fr)}.controls button:nth-child(4){grid-column:1/3}}
 </style></head>
 <body><main>
@@ -23,20 +23,30 @@ small{color:#b6c8d9;display:block;margin-top:12px;line-height:1.5}
 <section class="panel">
 <div class="meta"><span>SPIELZEIT</span><strong id="clock">02:00</strong><span>BOOST</span></div>
 <canvas id="game" width="960" height="560" aria-label="Spielfeld"></canvas>
-<div class="meta"><span>Turbo-Energie</span><span id="boostText">100%</span></div><div class="track"><div class="fill" id="boostFill"></div></div>
+<div class="online"><button id="hostBtn">🌐 RAUM ERSTELLEN</button><input id="roomCode" placeholder="Raumcode eingeben" autocomplete="off"><button id="joinBtn">BEITRETEN</button><button id="cameraBtn" class="camera">🎯 BALL-KAMERA: AUS</button><div class="online-status" id="netStatus">Offline-Modus – spiele gegen die KI.</div></div><div class="meta"><span>Turbo-Energie</span><span id="boostText">100%</span></div><div class="track"><div class="fill" id="boostFill"></div></div>
 <div class="controls">
 <button data-key="ArrowLeft">◀ LENKEN</button><button data-key="ArrowUp">▲ GAS</button><button data-key="ArrowRight">LENKEN ▶</button><button data-key="ArrowDown">▼ BREMSE</button><button class="boost" data-key=" ">⚡ BOOST</button><button class="reset" id="restart">↻ NEUES SPIEL</button>
-</div><small>Verfolgerkamera folgt deinem Auto von hinten. Gegner-KI spielt mit und kann dich demolieren – ramme ihn mit hohem Tempo! Pfeiltasten/WASD, Leertaste = Boost.</small>
+</div><small>Verfolgerkamera folgt deinem Auto von hinten. Mit BALL-KAMERA wechselst du zur Ballansicht. Online: Raum erstellen und Code teilen oder einem Freundescode beitreten. Pfeiltasten/WASD, Leertaste = Boost.</small>
 </section></main>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 (()=>{
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),W=960,H=560;
 const el=id=>document.getElementById(id);let keys={},score=[0,0],time=120,boost=100,ended=false,goalFlash=0;
 let car,ball,enemy,enemyRespawn=0,playerRespawn=0,demoText='',demoTimer=0;
+let peer=null,conn=null,isHost=false,isGuest=false,remoteInput={},netTick=0,cameraBall=false;
+const status=t=>el('netStatus').textContent=t;
+function send(data){if(conn&&conn.open)conn.send(data)}
+function disconnectNet(){if(conn){conn.close();conn=null}if(peer){peer.destroy();peer=null}isHost=false;isGuest=false;remoteInput={};status('Offline-Modus – spiele gegen die KI.')}
+function bindConnection(c){conn=c;c.on('open',()=>status('Verbunden! Online-Duell läuft.'));c.on('data',d=>{if(isHost&&d.type==='input')remoteInput=d.keys||{};if(isGuest&&d.type==='state'){car={...d.enemy};enemy={...d.car};ball={...d.ball};time=d.time;score=d.score;boost=d.boost;enemyRespawn=d.enemyRespawn;playerRespawn=d.playerRespawn;ended=d.ended;el('bs').textContent=score[0];el('os').textContent=score[1]}});c.on('close',()=>{status('Verbindung getrennt.');disconnectNet()});c.on('error',()=>status('Verbindungsfehler.'))}
+function createRoom(){disconnectNet();if(!window.Peer){status('Online-Bibliothek konnte nicht geladen werden.');return}isHost=true;peer=new Peer();status('Erstelle Raum …');peer.on('open',id=>{el('roomCode').value=id;status('Raum bereit! Teile diesen Code mit deinem Freund. Warte auf Mitspieler …')});peer.on('connection',c=>{if(conn){c.close();return}bindConnection(c)});peer.on('error',e=>status('Peer-Fehler: '+e.type))}
+function joinRoom(){const id=el('roomCode').value.trim();if(!id){status('Bitte Raumcode eingeben.');return}disconnectNet();if(!window.Peer){status('Online-Bibliothek konnte nicht geladen werden.');return}isGuest=true;peer=new Peer();status('Verbinde …');peer.on('open',()=>bindConnection(peer.connect(id,{reliable:true})));peer.on('error',e=>status('Verbindung fehlgeschlagen: '+e.type))}
+function snapshot(){return {type:'state',car,enemy,ball,time,score,boost,enemyRespawn,playerRespawn,ended}}
 function resetPositions(){car={x:270,y:280,a:0,v:0};enemy={x:700,y:280,a:Math.PI,v:0};enemyRespawn=0;playerRespawn=0;ball={x:480,y:280,vx:0,vy:0,r:17};boost=100;goalFlash=1}
 function newGame(){score=[0,0];time=120;ended=false;el('bs').textContent='0';el('os').textContent='0';resetPositions()}
 function draw(){
- ctx.clearRect(0,0,W,H);ctx.save();ctx.translate(W/2,H*.76);ctx.rotate(-Math.PI/2-car.a);ctx.translate(-car.x,-car.y);ctx.fillStyle='#176b43';ctx.fillRect(0,0,W,H);
+ const follow=isGuest?enemy:car;const angle=follow.a;const cx=cameraBall?ball.x:follow.x,cy=cameraBall?ball.y:follow.y;
+ ctx.clearRect(0,0,W,H);ctx.save();ctx.translate(W/2,H*.76);ctx.rotate(-Math.PI/2-angle);ctx.translate(-cx,-cy);ctx.fillStyle='#176b43';ctx.fillRect(0,0,W,H);
  for(let x=0;x<W;x+=80){ctx.fillStyle=x%160===0?'rgba(255,255,255,.025)':'rgba(0,0,0,.025)';ctx.fillRect(x,0,80,H)}
  ctx.strokeStyle='rgba(255,255,255,.75)';ctx.lineWidth=4;ctx.strokeRect(32,28,896,504);
  ctx.beginPath();ctx.moveTo(480,28);ctx.lineTo(480,532);ctx.stroke();ctx.beginPath();ctx.arc(480,280,88,0,Math.PI*2);ctx.stroke();
@@ -61,6 +71,7 @@ function draw(){
  if(ended){ctx.fillStyle='rgba(0,0,0,.72)';ctx.fillRect(0,0,W,H);ctx.textAlign='center';ctx.fillStyle='white';ctx.font='bold 48px system-ui';ctx.fillText('SPIELENDE',W/2,H/2-12);ctx.font='bold 30px system-ui';ctx.fillText(score[0]+' : '+score[1],W/2,H/2+38)}
 }
 function update(dt){
+ if(isGuest)return;
  if(ended)return;if(goalFlash>0){goalFlash=Math.max(0,goalFlash-dt);return}if(demoTimer>0)demoTimer=Math.max(0,demoTimer-dt);if(playerRespawn>0)playerRespawn=Math.max(0,playerRespawn-dt);if(enemyRespawn>0){enemyRespawn-=dt;if(enemyRespawn<=0){enemy={x:700,y:280,a:Math.PI,v:0}}}
  if(keys.ArrowLeft||keys.a)car.a-=3.5*dt;if(keys.ArrowRight||keys.d)car.a+=3.5*dt;
  if(keys.ArrowUp||keys.w)car.v+=420*dt;if(keys.ArrowDown||keys.s)car.v-=260*dt;
@@ -68,8 +79,8 @@ function update(dt){
  car.v*=Math.pow(.986,dt*60);car.v=Math.max(-190,Math.min(620,car.v));
  car.x+=Math.cos(car.a)*car.v*dt;car.y+=Math.sin(car.a)*car.v*dt;
  car.x=Math.max(60,Math.min(900,car.x));car.y=Math.max(55,Math.min(505,car.y));
- // Gegner-KI jagt den Ball
- if(enemyRespawn<=0){let targetX=ball.x-75,targetY=ball.y;let desired=Math.atan2(targetY-enemy.y,targetX-enemy.x);let diff=Math.atan2(Math.sin(desired-enemy.a),Math.cos(desired-enemy.a));enemy.a+=Math.max(-2.8*dt,Math.min(2.8*dt,diff));enemy.v=Math.min(340,enemy.v+250*dt);enemy.v*=Math.pow(.988,dt*60);enemy.x+=Math.cos(enemy.a)*enemy.v*dt;enemy.y+=Math.sin(enemy.a)*enemy.v*dt;enemy.x=Math.max(60,Math.min(900,enemy.x));enemy.y=Math.max(55,Math.min(505,enemy.y));}
+ // Gegner-KI oder Online-Spieler steuert das orange Auto
+ if(enemyRespawn<=0){if(isHost&&conn&&conn.open){if(remoteInput.ArrowLeft||remoteInput.a)enemy.a-=3.5*dt;if(remoteInput.ArrowRight||remoteInput.d)enemy.a+=3.5*dt;if(remoteInput.ArrowUp||remoteInput.w)enemy.v+=420*dt;if(remoteInput.ArrowDown||remoteInput.s)enemy.v-=260*dt;if(remoteInput[' '])enemy.v+=180*dt;enemy.v*=Math.pow(.986,dt*60);enemy.v=Math.max(-190,Math.min(620,enemy.v));}else{let targetX=ball.x-75,targetY=ball.y;let desired=Math.atan2(targetY-enemy.y,targetX-enemy.x);let diff=Math.atan2(Math.sin(desired-enemy.a),Math.cos(desired-enemy.a));enemy.a+=Math.max(-2.8*dt,Math.min(2.8*dt,diff));enemy.v=Math.min(340,enemy.v+250*dt);enemy.v*=Math.pow(.988,dt*60)}enemy.x+=Math.cos(enemy.a)*enemy.v*dt;enemy.y+=Math.sin(enemy.a)*enemy.v*dt;enemy.x=Math.max(60,Math.min(900,enemy.x));enemy.y=Math.max(55,Math.min(505,enemy.y));}
 
  ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;ball.vx*=Math.pow(.994,dt*60);ball.vy*=Math.pow(.994,dt*60);
  if(ball.y<48||ball.y>512){ball.y=Math.max(48,Math.min(512,ball.y));ball.vy*=-.82}
@@ -84,9 +95,9 @@ function update(dt){
  if(d<ball.r+27){let nx=dx/(d||1),ny=dy/(d||1);ball.x=car.x+nx*(ball.r+28);ball.y=car.y+ny*(ball.r+28);let power=230+Math.abs(car.v)*1.1;ball.vx+=nx*power+Math.cos(car.a)*Math.max(0,car.v)*.65;ball.vy+=ny*power+Math.sin(car.a)*Math.max(0,car.v)*.65}
  time-=dt;if(time<=0){time=0;ended=true}
 }
-let last=performance.now();function loop(now){let dt=Math.min(.04,(now-last)/1000);last=now;update(dt);draw();el('clock').textContent=String(Math.floor(time/60)).padStart(2,'0')+':'+String(Math.floor(time%60)).padStart(2,'0');el('boostText').textContent=Math.round(boost)+'%';el('boostFill').style.width=boost+'%';requestAnimationFrame(loop)}
+let last=performance.now();function loop(now){let dt=Math.min(.04,(now-last)/1000);last=now;if(isGuest){netTick+=dt;if(conn&&conn.open&&netTick>=.05){send({type:'input',keys});netTick=0}}else if(isHost){netTick+=dt;if(conn&&conn.open&&netTick>=.05){send(snapshot());netTick=0}}update(dt);draw();el('clock').textContent=String(Math.floor(time/60)).padStart(2,'0')+':'+String(Math.floor(time%60)).padStart(2,'0');el('boostText').textContent=Math.round(boost)+'%';el('boostFill').style.width=boost+'%';requestAnimationFrame(loop)}
 window.addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();keys[e.key]=true});window.addEventListener('keyup',e=>keys[e.key]=false);
 document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true;b.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
-el('restart').addEventListener('click',newGame);newGame();requestAnimationFrame(loop);
+el('restart').addEventListener('click',newGame);el('hostBtn').addEventListener('click',createRoom);el('joinBtn').addEventListener('click',joinRoom);el('cameraBtn').addEventListener('click',()=>{cameraBall=!cameraBall;el('cameraBtn').textContent='🎯 BALL-KAMERA: '+(cameraBall?'AN':'AUS')});newGame();requestAnimationFrame(loop);
 })();
 </script></body></html>
