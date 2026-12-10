@@ -125,10 +125,50 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-o
 
 /* Basketball opponent and touch refinements */
 .bb-shell{max-width:900px;margin:auto}.bb-hud{display:flex;align-items:center;justify-content:space-between;gap:8px}.bb-hud small{display:block;color:#9eb4d5;font-size:9px;letter-spacing:1.5px}.bb-hud b{font-size:13px}.bb-clock{font:800 21px Orbitron;color:#fff;background:#1a2942;border:1px solid #53688a;border-radius:9px;padding:8px 12px;font-variant-numeric:tabular-nums}.bb-stat{font-size:10px;color:#aab8d2}.bb-stat b{display:block;color:#fff;font-size:15px}.bb-shell canvas{display:block;width:100%;height:auto;max-height:420px;touch-action:none;border-radius:13px;border:1px solid #7890b055;box-shadow:0 12px 35px #0006}.bb-meter-wrap{max-width:480px;margin:12px auto}.bb-meter-label{display:flex;justify-content:space-between;font-size:9px;letter-spacing:1px;color:#aab8d2;margin-bottom:6px}.bb-meter{height:13px;border-radius:9px;background:linear-gradient(90deg,#d34c52,#e6b44d 70%,#2cbb82);position:relative;overflow:hidden;border:1px solid #ffffff35}.bb-meter i{display:block;height:100%;width:20%;background:#fff8;box-shadow:0 0 10px #fff;position:relative;z-index:1}.bb-meter span{position:absolute;left:72%;width:16%;top:0;bottom:0;background:#53ffae66;border-left:1px solid #baffd8;border-right:1px solid #baffd8}.bb-controls button{min-width:76px;min-height:48px;touch-action:none;user-select:none}.bb-controls #bbShoot{min-width:145px}.bb-help{font-size:10px;color:#91a1c0;line-height:1.6}@media(max-width:600px){.bb-hud{gap:5px}.bb-hud b{font-size:10px}.bb-clock{font-size:16px;padding:7px}.bb-controls{gap:12px}.bb-controls button{min-width:66px;min-height:54px}.bb-controls #bbShoot{min-width:130px}.bb-shell canvas{border-radius:9px}}
+
+/* DIMITRIS WELCOME INTRO */
+#intro{overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 50% 48%,#14264a 0%,#080d20 48%,#03050d 100%);transition:opacity .65s,visibility .65s}
+#intro:before{content:"";position:absolute;inset:-30%;z-index:-1;background:conic-gradient(from 0deg,transparent 0 18%,#facc1520 20%,transparent 23% 48%,#38bdf820 51%,transparent 55% 78%,#facc1518 81%,transparent 85%);animation:introStorm 8s linear infinite}
+#intro:after{content:"";position:absolute;inset:0;z-index:-1;opacity:.38;background-image:radial-gradient(#fff 1px,transparent 1.5px),radial-gradient(#38bdf8 1px,transparent 1.5px);background-size:57px 57px,91px 91px;background-position:0 0,24px 31px;animation:introStars 2.8s ease-in-out infinite alternate}
+.intro-inner{position:relative;z-index:2;width:min(92vw,850px);padding:30px 18px;text-align:center;animation:introApproach 2.35s cubic-bezier(.15,.75,.22,1) both}
+.intro-welcome{font:800 clamp(14px,2.4vw,23px) 'Orbitron',sans-serif;letter-spacing:clamp(2px,.7vw,7px);color:#fff;text-shadow:0 0 14px #38bdf8,0 0 32px #38bdf866;margin-bottom:17px}
+.intro-main-title{font:800 clamp(34px,8.5vw,82px)/1.12 'Orbitron',sans-serif;letter-spacing:clamp(1px,.5vw,5px);color:#facc15;text-shadow:0 0 12px #facc15,0 0 35px #f59e0b99,0 5px 25px #000;animation:introPulse 1.15s ease-in-out infinite alternate}
+.intro-main-title span{color:#38bdf8;text-shadow:0 0 13px #38bdf8,0 0 38px #0ea5e9}
+.intro-brand{font:800 clamp(19px,4vw,32px) 'Orbitron',sans-serif;letter-spacing:4px;color:#fff;margin-top:27px;text-shadow:0 0 18px #38bdf888}
+.intro-brand span{color:#facc15}
+.intro-sub{color:#a9c7ec;letter-spacing:clamp(2px,.8vw,5px);font-size:10px;margin:10px}
+#intro .loader{width:min(230px,55vw);height:4px;background:#1c2b49;border-radius:10px;box-shadow:0 0 18px #38bdf844;margin:24px auto}
+#intro .loader:after{background:linear-gradient(90deg,#facc15,#38bdf8);box-shadow:0 0 15px #38bdf8}
+.intro-lightning{position:absolute;z-index:1;color:#facc15;font-size:clamp(58px,12vw,125px);line-height:1;filter:drop-shadow(0 0 10px #facc15) drop-shadow(0 0 28px #38bdf8);animation:lightningFlash 1.15s steps(2,end) infinite}
+.lightning-left{left:5%;top:38%;transform:rotate(-18deg);color:#facc15}
+.lightning-right{right:5%;top:35%;transform:rotate(18deg);color:#38bdf8;animation-delay:.32s}
+.lightning-top{left:23%;top:8%;font-size:clamp(32px,7vw,72px);color:#38bdf8;transform:rotate(15deg);animation-delay:.55s}
+.lightning-bottom{right:22%;bottom:8%;font-size:clamp(34px,7vw,75px);transform:rotate(-15deg);animation-delay:.78s}
+@keyframes introApproach{0%{opacity:0;transform:perspective(700px) translateZ(-650px) scale(.25);filter:blur(12px)}65%{opacity:1;filter:blur(0)}100%{opacity:1;transform:perspective(700px) translateZ(0) scale(1)}}
+@keyframes introPulse{from{filter:brightness(.92);transform:scale(.98)}to{filter:brightness(1.25);transform:scale(1.035)}}
+@keyframes lightningFlash{0%,12%,18%,55%,100%{opacity:.22}8%,15%,52%{opacity:1}60%{opacity:.65}}
+@keyframes introStorm{to{transform:rotate(360deg)}}
+@keyframes introStars{to{opacity:.72;transform:translateY(-8px)}}
+@media(max-width:600px){.intro-lightning{font-size:54px}.lightning-left{left:1%;top:23%}.lightning-right{right:1%;top:24%}.lightning-top{left:10%;top:7%}.lightning-bottom{right:10%;bottom:7%}.intro-inner{padding:24px 8px}}
+@media(prefers-reduced-motion:reduce){.intro-inner,.intro-lightning,#intro:before,#intro:after,.intro-main-title{animation:none!important}}
+
 </style>
 </head>
 <body>
-<div id="intro"><div class="intro-inner"><div class="orb"></div><div class="intro-name">PRIME<span>0</span>GAME</div><div class="intro-sub">EXPLORE · CREATE · PLAY</div><div class="loader"></div><button class="btn ghost" id="skipIntro">Intro überspringen</button></div></div>
+<div id="intro" aria-label="Willkommen bei Dimitris Spiele">
+  <div class="intro-lightning lightning-left" aria-hidden="true">⚡</div>
+  <div class="intro-lightning lightning-right" aria-hidden="true">⚡</div>
+  <div class="intro-lightning lightning-top" aria-hidden="true">⚡</div>
+  <div class="intro-lightning lightning-bottom" aria-hidden="true">⚡</div>
+  <div class="intro-inner">
+    <div class="intro-welcome">HERZLICH WILLKOMMEN</div>
+    <div class="intro-main-title">BEI DIMITRIS<br><span>SPIELE!</span></div>
+    <div class="intro-brand">PRIME<span>0</span>GAME</div>
+    <div class="intro-sub">EXPLORE · CREATE · PLAY</div>
+    <div class="loader"></div>
+    <button class="btn ghost" id="skipIntro">Intro überspringen</button>
+  </div>
+</div>
 <div class="app">
 <aside id="sidebar">
 <div class="brand">PRIME<b>0</b>GAME</div>
@@ -210,7 +250,7 @@ function memoryGame(){let symbols=['🚀','🎮','👾','💎','🔥','🌙','�
 function game2048(){let board=Array(16).fill(0),score=0;function add(){let empty=board.map((v,i)=>v?null:i).filter(v=>v!==null);if(empty.length)board[empty[Math.floor(Math.random()*empty.length)]]=Math.random()<.9?2:4}function draw(){el('tileGrid').innerHTML=board.map(v=>'<div class="tile" style="background:'+(v?'#'+({2:'273b5b',4:'31506a',8:'416a7b',16:'65547e',32:'80506f',64:'9b4f68',128:'7b6c3e',256:'82763b',512:'8c8540',1024:'928a4b',2048:'5a9a82'}[v]||'556080'):' #18233b')+'">'+(v||'')+'</div>').join('');status('Punkte: '+score+' · Pfeiltasten zum Spielen')};function move(dir){let old=board.slice();for(let line=0;line<4;line++){let ids=Array.from({length:4},(_,i)=>dir==='left'?line*4+i:dir==='right'?line*4+3-i:dir==='up'?i*4+line:(3-i)*4+line),vals=ids.map(i=>board[i]).filter(Boolean),out=[];for(let i=0;i<vals.length;i++){if(vals[i]===vals[i+1]){out.push(vals[i]*2);score+=vals[i]*2;i++}else out.push(vals[i])}while(out.length<4)out.push(0);ids.forEach((id,i)=>board[id]=out[i])}if(board.some((v,i)=>v!==old[i]))add();draw()}stage('<p>Kombiniere gleiche Zahlen. Nutze die Pfeiltasten oder die Buttons.</p><div class="stage-big" style="font-size:24px">2048 MINI</div><div class="tile-grid" id="tileGrid"></div><div class="stage-controls"><button class="btn ghost" data-dir="left">←</button><button class="btn ghost" data-dir="up">↑</button><button class="btn ghost" data-dir="down">↓</button><button class="btn ghost" data-dir="right">→</button></div><div class="stage-status" id="stageStatus"></div><button class="btn" id="new2048">Neues Spiel</button>');add();add();draw();el('gameStage').querySelectorAll('[data-dir]').forEach(b=>b.onclick=()=>move(b.dataset.dir));let key=e=>{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();move(e.key.slice(5).toLowerCase())}};document.addEventListener('keydown',key);el('new2048').onclick=()=>{document.removeEventListener('keydown',key);game2048()};el('closeGame').addEventListener('click',()=>document.removeEventListener('keydown',key),{once:true})}
 function clickerGame(){let count=0,seconds=15,active=false;stage('<p>Wie viele Klicks schaffst du in 15 Sekunden?</p><div class="stage-big" id="clickCount">0</div><button class="btn" id="clickTarget" style="font-size:17px;padding:20px 34px">TAP! 👾</button><div class="stage-status" id="stageStatus">Drücke Start, wenn du bereit bist.</div><div class="stage-controls"><button class="btn ghost" id="clickStart">Start · 15s</button></div>');el('clickTarget').disabled=true;el('clickTarget').onclick=()=>{if(active){count++;el('clickCount').textContent=count}};el('clickStart').onclick=()=>{count=0;seconds=15;active=true;el('clickCount').textContent='0';el('clickTarget').disabled=false;el('clickStart').disabled=true;status('Zeit: 15s');let tick=()=>{seconds--;status('Zeit: '+seconds+'s');if(seconds<=0){active=false;el('clickTarget').disabled=true;el('clickStart').disabled=false;status('Zeit vorbei! Du hast '+count+' Klicks geschafft.')}else gameTimer=setTimeout(tick,1000)};gameTimer=setTimeout(tick,1000)}}
 el('lightToggle').onchange=e=>{state.theme=e.target.checked?'light':'dark';applyTheme();save()};el('introToggle').onchange=e=>{state.intro=e.target.checked;save()};el('resetBtn').onclick=()=>{if(confirm('Wirklich deinen lokalen Fortschritt und deine Favoriten löschen?')){state.played=0;state.xp=0;state.favs=[];save();render();toast('Lokaler Fortschritt zurückgesetzt')}};el('communityInfo').onclick=()=>toast('Ein echter Live-Chat benötigt eine sichere Backend-Verbindung.');
-function showIntro(){if(!state.intro){el('intro').classList.add('hide');return}setTimeout(()=>el('intro').classList.add('hide'),1900)}el('skipIntro').onclick=()=>el('intro').classList.add('hide');
+function showIntro(){if(!state.intro){el('intro').classList.add('hide');return}setTimeout(()=>el('intro').classList.add('hide'),3000)}el('skipIntro').onclick=()=>el('intro').classList.add('hide');
 el('introToggle').checked=state.intro;applyTheme();render();showIntro();
 if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 
