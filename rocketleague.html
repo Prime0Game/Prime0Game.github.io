@@ -25,9 +25,9 @@ small{color:#b6c8d9;display:block;margin-top:12px;line-height:1.5}.hidden{displa
 <canvas id="game" width="960" height="560" aria-label="Spielfeld"></canvas>
 <div class="online"><button id="hostBtn">🌐 RAUM ERSTELLEN</button><input id="roomCode" placeholder="Raumcode eingeben" autocomplete="off"><button id="joinBtn">BEITRETEN</button><button id="cameraBtn" class="camera">🎯 BALL-KAMERA: AUS</button><div class="online-status" id="netStatus">Offline-Modus – spiele gegen die KI.</div></div><div class="meta"><span>Turbo-Energie</span><span id="boostText">100%</span></div><div class="track"><div class="fill" id="boostFill"></div></div>
 <div class="controls">
-<button data-key="ArrowLeft">◀ LENKEN</button><button data-key="ArrowUp">▲ GAS</button><button data-key="ArrowRight">LENKEN ▶</button><button data-key="ArrowDown">▼ BREMSE</button><button class="boost" data-key=" ">⚡ BOOST</button><button class="reset" id="restart">↻ NEUES SPIEL</button>
+<button data-key="ArrowLeft">◀ LENKEN</button><button data-key="ArrowUp">▲ GAS</button><button data-key="ArrowRight">LENKEN ▶</button><button data-key="ArrowDown">▼ BREMSE</button><button class="boost" data-key=" ">⚡ BOOST</button><button class="reset" id="restart">↻ NEUES SPIEL</button><button id="menuBtn">⌂ MENÜ</button>
 </div><small>Verfolgerkamera folgt deinem Auto von hinten. Mit BALL-KAMERA wechselst du zur Ballansicht. Online: Raum erstellen und Code teilen oder einem Freundescode beitreten. Pfeiltasten/WASD, Leertaste = Boost.</small>
-</section></main>
+</section><div id="garageModal" class="modal hidden"><div class="modal-card"><h2>🚘 GARAGE <button data-close="garageModal">✕</button></h2><p>Wähle dein Auto und passe die Lackierung an.</p><div id="garageCars" class="car-grid"></div><p>Fahrzeugfarbe: <input id="paintColor" type="color" value="#087fce"> <strong id="paintHex">#087FCE</strong> <button id="savePaint">Speichern</button></p></div></div><div id="shopModal" class="modal hidden"><div class="modal-card"><h2>🛒 AUTO-SHOP <button data-close="shopModal">✕</button></h2><p>Credits: <strong id="shopCoins" class="wallet">2500</strong></p><div id="shopCars" class="car-grid"></div></div></div></main>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 (()=>{
