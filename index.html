@@ -30,6 +30,17 @@ footer{text-align:center;color:#7180a2;font-size:10px;padding:32px 0 0}
 @media(max-width:720px){.app{display:block}aside{position:fixed;left:-260px;width:246px;transition:left .25s;box-shadow:15px 0 50px #0007}aside.open{left:0}.mobile-brand{display:block}.topbar{height:68px}.topbar .search-wrap{max-width:none}.topbar .profile-btn span:last-child{display:none}main{padding:0 14px 45px}.page{padding-top:17px}.hero{padding:25px 21px;min-height:260px}.hero:after{right:1%;top:35%}.stats{grid-template-columns:repeat(2,1fr);gap:8px}.stat{padding:12px}.stat strong{font-size:18px}.game-grid{grid-template-columns:1fr 1fr;gap:10px}.game-art{height:100px}.game-info{padding:10px}.game-info h3{font-size:12px}.game-info p{font-size:10px}.feature-row{grid-template-columns:1fr}.section-head h2{font-size:14px}}
 @media(max-width:420px){.game-grid{grid-template-columns:1fr}.game-art{height:125px}.top-actions{gap:5px}.icon-btn{width:34px;height:34px}.search{font-size:12px}.mem-grid{grid-template-columns:repeat(4,55px)}.mem-tile{height:54px}.tile-grid{grid-template-columns:repeat(4,54px)}.tile{height:54px}}
 
+#intro{overflow:hidden}
+#intro-lightning-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:1}
+#intro-flash{position:absolute;inset:0;z-index:2;background:#fff;opacity:0;pointer-events:none;transition:opacity .08s}
+#intro .intro-inner{position:relative;z-index:3;max-width:100%;padding:22px;opacity:0;transform:scale(.8);transition:opacity .8s ease-out,transform .8s cubic-bezier(.175,.885,.32,1.275)}
+#intro .intro-inner.visible{opacity:1;transform:scale(1)}
+#intro .intro-welcome{font-size:clamp(13px,2.4vw,23px);line-height:1.5;margin-bottom:24px}
+#intro .intro-main-title{font-size:clamp(38px,9vw,88px);letter-spacing:clamp(1px,.6vw,6px);margin:0;color:#fff;background:linear-gradient(90deg,#ffea00,#fff,#00d4ff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 15px #00d4ff99) drop-shadow(0 0 25px #ffea0080)}
+#intro .intro-main-title span{-webkit-text-fill-color:#ffea00;color:#ffea00}
+#intro .intro-sub{margin-top:22px}
+@media(max-width:520px){#intro .intro-welcome{letter-spacing:1px}#intro .intro-main-title{letter-spacing:0}}
+
 /* PRIME0GAME VISUAL POLISH */
 :root{--cyan:#68efff;--violet:#a48bff;--pink:#ff78c4;--line:#344263}
 body{background-color:#070a15;background-image:radial-gradient(ellipse at 76% 8%,#273c7650,transparent 34%),radial-gradient(ellipse at 15% 65%,#0b596329,transparent 38%),linear-gradient(110deg,rgba(5,8,19,.91),rgba(7,10,24,.82)),url('https://yastatic.net/s3/plusgaming-api/landing/egs/screenshot/retouch/rocket_league_retouch_screenshot_1920x1080.webp');background-size:auto,auto,auto,cover;background-position:center,center,center,center;background-attachment:fixed}
@@ -156,14 +167,11 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-o
 </head>
 <body>
 <div id="intro" aria-label="Willkommen bei Dimitris Spiele">
-  <div class="intro-lightning lightning-left" aria-hidden="true">⚡</div>
-  <div class="intro-lightning lightning-right" aria-hidden="true">⚡</div>
-  <div class="intro-lightning lightning-top" aria-hidden="true">⚡</div>
-  <div class="intro-lightning lightning-bottom" aria-hidden="true">⚡</div>
+  <canvas id="intro-lightning-canvas" aria-hidden="true"></canvas>
+  <div id="intro-flash" aria-hidden="true"></div>
   <div class="intro-inner">
-    <div class="intro-welcome">HERZLICH WILLKOMMEN</div>
-    <div class="intro-main-title">BEI DIMITRIS<br><span>SPIELE!</span></div>
-    <div class="intro-brand">PRIME<span>0</span>GAME</div>
+    <div class="intro-welcome">WILLKOMMEN ZUR DIMITRI'S SPIELSITE</div>
+    <div class="intro-main-title">PRIME<span>0</span>GAME</div>
     <div class="intro-sub">EXPLORE · CREATE · PLAY</div>
     <div class="loader"></div>
     <button class="btn ghost" id="skipIntro">Intro überspringen</button>
@@ -250,7 +258,17 @@ function memoryGame(){let symbols=['🚀','🎮','👾','💎','🔥','🌙','�
 function game2048(){let board=Array(16).fill(0),score=0;function add(){let empty=board.map((v,i)=>v?null:i).filter(v=>v!==null);if(empty.length)board[empty[Math.floor(Math.random()*empty.length)]]=Math.random()<.9?2:4}function draw(){el('tileGrid').innerHTML=board.map(v=>'<div class="tile" style="background:'+(v?'#'+({2:'273b5b',4:'31506a',8:'416a7b',16:'65547e',32:'80506f',64:'9b4f68',128:'7b6c3e',256:'82763b',512:'8c8540',1024:'928a4b',2048:'5a9a82'}[v]||'556080'):' #18233b')+'">'+(v||'')+'</div>').join('');status('Punkte: '+score+' · Pfeiltasten zum Spielen')};function move(dir){let old=board.slice();for(let line=0;line<4;line++){let ids=Array.from({length:4},(_,i)=>dir==='left'?line*4+i:dir==='right'?line*4+3-i:dir==='up'?i*4+line:(3-i)*4+line),vals=ids.map(i=>board[i]).filter(Boolean),out=[];for(let i=0;i<vals.length;i++){if(vals[i]===vals[i+1]){out.push(vals[i]*2);score+=vals[i]*2;i++}else out.push(vals[i])}while(out.length<4)out.push(0);ids.forEach((id,i)=>board[id]=out[i])}if(board.some((v,i)=>v!==old[i]))add();draw()}stage('<p>Kombiniere gleiche Zahlen. Nutze die Pfeiltasten oder die Buttons.</p><div class="stage-big" style="font-size:24px">2048 MINI</div><div class="tile-grid" id="tileGrid"></div><div class="stage-controls"><button class="btn ghost" data-dir="left">←</button><button class="btn ghost" data-dir="up">↑</button><button class="btn ghost" data-dir="down">↓</button><button class="btn ghost" data-dir="right">→</button></div><div class="stage-status" id="stageStatus"></div><button class="btn" id="new2048">Neues Spiel</button>');add();add();draw();el('gameStage').querySelectorAll('[data-dir]').forEach(b=>b.onclick=()=>move(b.dataset.dir));let key=e=>{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();move(e.key.slice(5).toLowerCase())}};document.addEventListener('keydown',key);el('new2048').onclick=()=>{document.removeEventListener('keydown',key);game2048()};el('closeGame').addEventListener('click',()=>document.removeEventListener('keydown',key),{once:true})}
 function clickerGame(){let count=0,seconds=15,active=false;stage('<p>Wie viele Klicks schaffst du in 15 Sekunden?</p><div class="stage-big" id="clickCount">0</div><button class="btn" id="clickTarget" style="font-size:17px;padding:20px 34px">TAP! 👾</button><div class="stage-status" id="stageStatus">Drücke Start, wenn du bereit bist.</div><div class="stage-controls"><button class="btn ghost" id="clickStart">Start · 15s</button></div>');el('clickTarget').disabled=true;el('clickTarget').onclick=()=>{if(active){count++;el('clickCount').textContent=count}};el('clickStart').onclick=()=>{count=0;seconds=15;active=true;el('clickCount').textContent='0';el('clickTarget').disabled=false;el('clickStart').disabled=true;status('Zeit: 15s');let tick=()=>{seconds--;status('Zeit: '+seconds+'s');if(seconds<=0){active=false;el('clickTarget').disabled=true;el('clickStart').disabled=false;status('Zeit vorbei! Du hast '+count+' Klicks geschafft.')}else gameTimer=setTimeout(tick,1000)};gameTimer=setTimeout(tick,1000)}}
 el('lightToggle').onchange=e=>{state.theme=e.target.checked?'light':'dark';applyTheme();save()};el('introToggle').onchange=e=>{state.intro=e.target.checked;save()};el('resetBtn').onclick=()=>{if(confirm('Wirklich deinen lokalen Fortschritt und deine Favoriten löschen?')){state.played=0;state.xp=0;state.favs=[];save();render();toast('Lokaler Fortschritt zurückgesetzt')}};el('communityInfo').onclick=()=>toast('Ein echter Live-Chat benötigt eine sichere Backend-Verbindung.');
-function showIntro(){state.intro=true;localStorage.p0intro='true';el('intro').classList.remove('hide');setTimeout(()=>el('intro').classList.add('hide'),3000)}el('skipIntro').onclick=()=>el('intro').classList.add('hide');
+function showIntro(){state.intro=true;localStorage.p0intro='true';el('intro').classList.remove('hide');startPrimeIntro()} 
+const introCanvas=el('intro-lightning-canvas'),introCtx=introCanvas.getContext('2d'),introFlash=el('intro-flash'),introText=el('intro').querySelector('.intro-inner');
+let introW=0,introH=0,introBolts=[],introRAF=0,introStart=0,introHideTimer=0;
+function resizePrimeIntro(){introW=introCanvas.width=window.innerWidth;introH=introCanvas.height=window.innerHeight}
+window.addEventListener('resize',resizePrimeIntro);resizePrimeIntro();
+function primeBolt(x1,y1,x2,y2,color){let segs=[];function split(a,b,c,d,dis){if(dis<8){segs.push([a,b,c,d]);return}let mx=(a+c)/2+(Math.random()-.5)*dis,my=(b+d)/2+(Math.random()-.5)*dis;split(a,b,mx,my,dis/2);split(mx,my,c,d,dis/2)}split(x1,y1,x2,y2,115);return{segs,color,alpha:1,decay:.055+Math.random()*.04}}
+function primeFlash(color){introFlash.style.background=color;introFlash.style.opacity='.22';setTimeout(()=>introFlash.style.opacity='0',65)}
+function spawnPrimeBolt(){let yellow=Math.random()>.5;introBolts.push(primeBolt(Math.random()*introW,0,introW*(.2+Math.random()*.6),introH*(.4+Math.random()*.6),yellow?'#ffea00':'#00d4ff'));if(Math.random()>.72)primeFlash(yellow?'#ffea00':'#00d4ff')}
+function primeIntroLoop(t){if(!introStart)introStart=t;let elapsed=t-introStart;introCtx.fillStyle='rgba(5,7,13,.35)';introCtx.fillRect(0,0,introW,introH);if(elapsed<3500){if(Math.random()<.22)spawnPrimeBolt()}else if(!introText.classList.contains('visible')){introBolts.push(primeBolt(0,introH*.2,introW*.5,introH*.5,'#ffea00'),primeBolt(introW,introH*.2,introW*.5,introH*.5,'#00d4ff'));primeFlash('#fff');introText.classList.add('visible')}else if(Math.random()<.03)spawnPrimeBolt();for(let i=introBolts.length-1;i>=0;i--){let b=introBolts[i];b.alpha-=b.decay;introCtx.save();introCtx.globalAlpha=Math.max(0,b.alpha);introCtx.lineCap='round';introCtx.lineJoin='round';introCtx.beginPath();introCtx.strokeStyle=b.color;introCtx.lineWidth=6;b.segs.forEach(q=>{introCtx.moveTo(q[0],q[1]);introCtx.lineTo(q[2],q[3])});introCtx.stroke();introCtx.beginPath();introCtx.strokeStyle='#fff';introCtx.lineWidth=2;b.segs.forEach(q=>{introCtx.moveTo(q[0],q[1]);introCtx.lineTo(q[2],q[3])});introCtx.stroke();introCtx.restore();if(b.alpha<=0)introBolts.splice(i,1)}introRAF=requestAnimationFrame(primeIntroLoop)}
+function startPrimeIntro(){cancelAnimationFrame(introRAF);clearTimeout(introHideTimer);introBolts=[];introStart=0;introText.classList.remove('visible');introCtx.fillStyle='#05070d';introCtx.fillRect(0,0,introW,introH);introRAF=requestAnimationFrame(primeIntroLoop);introHideTimer=setTimeout(()=>{el('intro').classList.add('hide');cancelAnimationFrame(introRAF)},6500)}
+el('skipIntro').onclick=()=>{clearTimeout(introHideTimer);cancelAnimationFrame(introRAF);el('intro').classList.add('hide')};
 el('introToggle').checked=state.intro;applyTheme();render();showIntro();
 if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 
