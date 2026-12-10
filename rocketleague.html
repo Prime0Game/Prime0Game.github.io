@@ -26,17 +26,17 @@ small{color:#b6c8d9;display:block;margin-top:12px;line-height:1.5}
 <div class="meta"><span>Turbo-Energie</span><span id="boostText">100%</span></div><div class="track"><div class="fill" id="boostFill"></div></div>
 <div class="controls">
 <button data-key="ArrowLeft">◀ LENKEN</button><button data-key="ArrowUp">▲ GAS</button><button data-key="ArrowRight">LENKEN ▶</button><button data-key="ArrowDown">▼ BREMSE</button><button class="boost" data-key=" ">⚡ BOOST</button><button class="reset" id="restart">↻ NEUES SPIEL</button>
-</div><small>Steuerung: Pfeiltasten oder WASD · Leertaste = Boost. Auf dem Handy die Tasten gedrückt halten. Schieß den Ball ins orange Tor!</small>
+</div><small>Verfolgerkamera folgt deinem Auto von hinten. Gegner-KI spielt mit und kann dich demolieren – ramme ihn mit hohem Tempo! Pfeiltasten/WASD, Leertaste = Boost.</small>
 </section></main>
 <script>
 (()=>{
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),W=960,H=560;
 const el=id=>document.getElementById(id);let keys={},score=[0,0],time=120,boost=100,ended=false,goalFlash=0;
-let car,ball;
-function resetPositions(){car={x:270,y:280,a:0,v:0};ball={x:480,y:280,vx:0,vy:0,r:17};boost=100;goalFlash=1}
+let car,ball,enemy,enemyRespawn=0,playerRespawn=0,demoText='',demoTimer=0;
+function resetPositions(){car={x:270,y:280,a:0,v:0};enemy={x:700,y:280,a:Math.PI,v:0};enemyRespawn=0;playerRespawn=0;ball={x:480,y:280,vx:0,vy:0,r:17};boost=100;goalFlash=1}
 function newGame(){score=[0,0];time=120;ended=false;el('bs').textContent='0';el('os').textContent='0';resetPositions()}
 function draw(){
- ctx.clearRect(0,0,W,H);ctx.fillStyle='#176b43';ctx.fillRect(0,0,W,H);
+ ctx.clearRect(0,0,W,H);ctx.save();ctx.translate(W/2,H*.76);ctx.rotate(-Math.PI/2-car.a);ctx.translate(-car.x,-car.y);ctx.fillStyle='#176b43';ctx.fillRect(0,0,W,H);
  for(let x=0;x<W;x+=80){ctx.fillStyle=x%160===0?'rgba(255,255,255,.025)':'rgba(0,0,0,.025)';ctx.fillRect(x,0,80,H)}
  ctx.strokeStyle='rgba(255,255,255,.75)';ctx.lineWidth=4;ctx.strokeRect(32,28,896,504);
  ctx.beginPath();ctx.moveTo(480,28);ctx.lineTo(480,532);ctx.stroke();ctx.beginPath();ctx.arc(480,280,88,0,Math.PI*2);ctx.stroke();
@@ -46,30 +46,40 @@ function draw(){
  [[150,120],[150,440],[480,90],[480,470],[810,120],[810,440]].forEach(p=>{ctx.beginPath();ctx.arc(p[0],p[1],9,0,Math.PI*2);ctx.fillStyle='#f8c943';ctx.fill()});
  // ball
  ctx.save();ctx.shadowColor='white';ctx.shadowBlur=15;ctx.beginPath();ctx.arc(ball.x,ball.y,ball.r,0,Math.PI*2);ctx.fillStyle='#f6f4e9';ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='#293746';ctx.lineWidth=3;ctx.stroke();ctx.beginPath();ctx.arc(ball.x,ball.y,8,0,Math.PI*2);ctx.stroke();ctx.restore();
- // car
+ // Gegnerauto
+ if(enemyRespawn<=0){ctx.save();ctx.translate(enemy.x,enemy.y);ctx.rotate(enemy.a);ctx.fillStyle='#f07825';ctx.beginPath();ctx.roundRect(-25,-16,50,32,8);ctx.fill();ctx.fillStyle='#ffd0a5';ctx.beginPath();ctx.roundRect(2,-11,15,22,5);ctx.fill();ctx.fillStyle='#111';[[-17,-19],[12,-19],[-17,14],[12,14]].forEach(p=>ctx.fillRect(p[0],p[1],12,6));ctx.restore()}
+ // Spielerauto
  ctx.save();ctx.translate(car.x,car.y);ctx.rotate(car.a);
  if(keys[' ']){ctx.fillStyle='#ffb52e';ctx.beginPath();ctx.moveTo(-20,-9);ctx.lineTo(-52,0);ctx.lineTo(-20,9);ctx.fill()}
- ctx.fillStyle='#087fce';ctx.beginPath();ctx.roundRect(-25,-16,50,32,8);ctx.fill();
+ ctx.fillStyle=playerRespawn>0?'#9aa7b3':'#087fce';ctx.beginPath();ctx.roundRect(-25,-16,50,32,8);ctx.fill();
  ctx.fillStyle='#a8e7ff';ctx.beginPath();ctx.roundRect(2,-11,15,22,5);ctx.fill();
  ctx.fillStyle='#101820';[[-17,-19],[12,-19],[-17,14],[12,14]].forEach(p=>ctx.fillRect(p[0],p[1],12,6));
  ctx.fillStyle='#fff';ctx.fillRect(20,-10,4,7);ctx.fillRect(20,3,4,7);ctx.restore();
+ if(demoTimer>0){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.textAlign='center';ctx.font='bold 34px system-ui';ctx.fillStyle='#ffd34d';ctx.shadowColor='#000';ctx.shadowBlur=8;ctx.fillText(demoText,W/2,75);ctx.restore()}
+ ctx.restore();
  if(goalFlash>0){ctx.fillStyle='rgba(255,255,255,'+(goalFlash*.45)+')';ctx.fillRect(0,0,W,H)}
  if(ended){ctx.fillStyle='rgba(0,0,0,.72)';ctx.fillRect(0,0,W,H);ctx.textAlign='center';ctx.fillStyle='white';ctx.font='bold 48px system-ui';ctx.fillText('SPIELENDE',W/2,H/2-12);ctx.font='bold 30px system-ui';ctx.fillText(score[0]+' : '+score[1],W/2,H/2+38)}
 }
 function update(dt){
- if(ended)return;if(goalFlash>0){goalFlash=Math.max(0,goalFlash-dt);return}
+ if(ended)return;if(goalFlash>0){goalFlash=Math.max(0,goalFlash-dt);return}if(demoTimer>0)demoTimer=Math.max(0,demoTimer-dt);if(playerRespawn>0)playerRespawn=Math.max(0,playerRespawn-dt);if(enemyRespawn>0){enemyRespawn-=dt;if(enemyRespawn<=0){enemy={x:700,y:280,a:Math.PI,v:0}}}
  if(keys.ArrowLeft||keys.a)car.a-=3.5*dt;if(keys.ArrowRight||keys.d)car.a+=3.5*dt;
  if(keys.ArrowUp||keys.w)car.v+=420*dt;if(keys.ArrowDown||keys.s)car.v-=260*dt;
  if(keys[' ']&&boost>0){car.v+=620*dt;boost=Math.max(0,boost-38*dt)}else boost=Math.min(100,boost+15*dt);
  car.v*=Math.pow(.986,dt*60);car.v=Math.max(-190,Math.min(620,car.v));
  car.x+=Math.cos(car.a)*car.v*dt;car.y+=Math.sin(car.a)*car.v*dt;
  car.x=Math.max(60,Math.min(900,car.x));car.y=Math.max(55,Math.min(505,car.y));
+ // Gegner-KI jagt den Ball
+ if(enemyRespawn<=0){let targetX=ball.x-75,targetY=ball.y;let desired=Math.atan2(targetY-enemy.y,targetX-enemy.x);let diff=Math.atan2(Math.sin(desired-enemy.a),Math.cos(desired-enemy.a));enemy.a+=Math.max(-2.8*dt,Math.min(2.8*dt,diff));enemy.v=Math.min(340,enemy.v+250*dt);enemy.v*=Math.pow(.988,dt*60);enemy.x+=Math.cos(enemy.a)*enemy.v*dt;enemy.y+=Math.sin(enemy.a)*enemy.v*dt;enemy.x=Math.max(60,Math.min(900,enemy.x));enemy.y=Math.max(55,Math.min(505,enemy.y));}
+
  ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;ball.vx*=Math.pow(.994,dt*60);ball.vy*=Math.pow(.994,dt*60);
  if(ball.y<48||ball.y>512){ball.y=Math.max(48,Math.min(512,ball.y));ball.vy*=-.82}
  if(ball.x<48||ball.x>912){
   if(ball.y>195&&ball.y<365){let side=ball.x<48?1:0;score[side]++;el('bs').textContent=score[0];el('os').textContent=score[1];resetPositions();return}
   ball.x=Math.max(48,Math.min(912,ball.x));ball.vx*=-.82
  }
+ // Fahrzeug-Kollisionen und Demolitions
+ if(enemyRespawn<=0&&playerRespawn<=0){let ex=enemy.x-car.x,ey=enemy.y-car.y,dist=Math.hypot(ex,ey);if(dist<49){let closing=Math.abs(car.v-enemy.v);if(car.v>300&&closing>260){enemyRespawn=3.2;demoText='DEMOLITION!';demoTimer=1.5;car.v*=.72}else if(enemy.v>300&&closing>300){playerRespawn=2.2;demoText='DU WURDEST DEMOLIERT!';demoTimer=1.5;car.v=0;car.x=270;car.y=280;car.a=0}else{let nx=ex/(dist||1),ny=ey/(dist||1);car.x-=nx*5;car.y-=ny*5;enemy.x+=nx*5;enemy.y+=ny*5;car.v*=.75;enemy.v*=.8}}}
+ if(enemyRespawn<=0){let qx=ball.x-enemy.x,qy=ball.y-enemy.y,qd=Math.hypot(qx,qy);if(qd<ball.r+27){let nx=qx/(qd||1),ny=qy/(qd||1);ball.x=enemy.x+nx*(ball.r+28);ball.y=enemy.y+ny*(ball.r+28);ball.vx+=nx*(230+enemy.v*.8)+Math.cos(enemy.a)*enemy.v*.5;ball.vy+=ny*(230+enemy.v*.8)+Math.sin(enemy.a)*enemy.v*.5}}
  let dx=ball.x-car.x,dy=ball.y-car.y,d=Math.hypot(dx,dy);
  if(d<ball.r+27){let nx=dx/(d||1),ny=dy/(d||1);ball.x=car.x+nx*(ball.r+28);ball.y=car.y+ny*(ball.r+28);let power=230+Math.abs(car.v)*1.1;ball.vx+=nx*power+Math.cos(car.a)*Math.max(0,car.v)*.65;ball.vy+=ny*power+Math.sin(car.a)*Math.max(0,car.v)*.65}
  time-=dt;if(time<=0){time=0;ended=true}
