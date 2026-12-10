@@ -35,6 +35,7 @@ const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),W=960,H
 const el=id=>document.getElementById(id);let keys={},score=[0,0],time=120,boost=100,ended=false,goalFlash=0;
 let car,ball,enemy,enemyRespawn=0,playerRespawn=0,demoText='',demoTimer=0;
 let peer=null,conn=null,isHost=false,isGuest=false,remoteInput={},netTick=0,cameraBall=false;
+let particles=[],skids=[],ballSpin=0,cameraShake=0;
 const status=t=>el('netStatus').textContent=t;
 function send(data){if(conn&&conn.open)conn.send(data)}
 function disconnectNet(){if(conn){conn.close();conn=null}if(peer){peer.destroy();peer=null}isHost=false;isGuest=false;remoteInput={};status('Offline-Modus – spiele gegen die KI.')}
@@ -42,24 +43,32 @@ function bindConnection(c){conn=c;c.on('open',()=>status('Verbunden! Online-Duel
 function createRoom(){disconnectNet();if(!window.Peer){status('Online-Bibliothek konnte nicht geladen werden.');return}isHost=true;peer=new Peer();status('Erstelle Raum …');peer.on('open',id=>{el('roomCode').value=id;status('Raum bereit! Teile diesen Code mit deinem Freund. Warte auf Mitspieler …')});peer.on('connection',c=>{if(conn){c.close();return}bindConnection(c)});peer.on('error',e=>status('Peer-Fehler: '+e.type))}
 function joinRoom(){const id=el('roomCode').value.trim();if(!id){status('Bitte Raumcode eingeben.');return}disconnectNet();if(!window.Peer){status('Online-Bibliothek konnte nicht geladen werden.');return}isGuest=true;peer=new Peer();status('Verbinde …');peer.on('open',()=>bindConnection(peer.connect(id,{reliable:true})));peer.on('error',e=>status('Verbindung fehlgeschlagen: '+e.type))}
 function snapshot(){return {type:'state',car,enemy,ball,time,score,boost,enemyRespawn,playerRespawn,ended}}
-function resetPositions(){car={x:270,y:280,a:0,v:0};enemy={x:700,y:280,a:Math.PI,v:0};enemyRespawn=0;playerRespawn=0;ball={x:480,y:280,vx:0,vy:0,r:17};boost=100;goalFlash=1}
+function resetPositions(){car={x:270,y:280,a:0,v:0};enemy={x:700,y:280,a:Math.PI,v:0};enemyRespawn=0;playerRespawn=0;ball={x:480,y:280,vx:0,vy:0,r:17};boost=100;particles=[];skids=[];ballSpin=0;goalFlash=1;cameraShake=0}
 function newGame(){score=[0,0];time=120;ended=false;el('bs').textContent='0';el('os').textContent='0';resetPositions()}
 function draw(){
  const follow=isGuest?enemy:car;const angle=follow.a;const cx=cameraBall?ball.x:follow.x,cy=cameraBall?ball.y:follow.y;
- ctx.clearRect(0,0,W,H);ctx.save();ctx.translate(W/2,H*.76);ctx.rotate(-Math.PI/2-angle);ctx.translate(-cx,-cy);ctx.fillStyle='#176b43';ctx.fillRect(0,0,W,H);
- for(let x=0;x<W;x+=80){ctx.fillStyle=x%160===0?'rgba(255,255,255,.025)':'rgba(0,0,0,.025)';ctx.fillRect(x,0,80,H)}
+ ctx.clearRect(0,0,W,H);ctx.save();if(cameraShake>0)ctx.translate((Math.random()-.5)*cameraShake,(Math.random()-.5)*cameraShake);ctx.translate(W/2,H*.76);ctx.rotate(-Math.PI/2-angle);ctx.translate(-cx,-cy);ctx.fillStyle='#0b1b2b';ctx.fillRect(-120,-120,W+240,H+240);
+ for(let i=0;i<24;i++){let x=40+i*38;ctx.fillStyle=i%2?'#203b50':'#294960';ctx.fillRect(x,-62,26,82);ctx.fillRect(x,H-20,26,82)}
+ for(let i=0;i<8;i++){let y=55+i*62;ctx.fillStyle=i%2?'#203b50':'#294960';ctx.fillRect(-58,y,90,25);ctx.fillRect(W-32,y,90,25)}
+ ctx.fillStyle='#176b43';ctx.fillRect(32,28,896,504);
+ for(let x=32;x<928;x+=112){ctx.fillStyle=(Math.floor((x-32)/112)%2===0)?'rgba(255,255,255,.035)':'rgba(0,0,0,.035)';ctx.fillRect(x,28,112,504)}
  ctx.strokeStyle='rgba(255,255,255,.75)';ctx.lineWidth=4;ctx.strokeRect(32,28,896,504);
+ ctx.lineWidth=2;ctx.strokeRect(32,178,115,204);ctx.strokeRect(813,178,115,204);ctx.strokeRect(32,220,58,120);ctx.strokeRect(870,220,58,120);
  ctx.beginPath();ctx.moveTo(480,28);ctx.lineTo(480,532);ctx.stroke();ctx.beginPath();ctx.arc(480,280,88,0,Math.PI*2);ctx.stroke();
  ctx.fillStyle='#38aafa';ctx.fillRect(0,205,34,150);ctx.fillStyle='#f59a43';ctx.fillRect(926,205,34,150);
  ctx.strokeStyle='white';ctx.lineWidth=3;ctx.strokeRect(0,205,34,150);ctx.strokeRect(926,205,34,150);
  // boost pads
  [[150,120],[150,440],[480,90],[480,470],[810,120],[810,440]].forEach(p=>{ctx.beginPath();ctx.arc(p[0],p[1],9,0,Math.PI*2);ctx.fillStyle='#f8c943';ctx.fill()});
- // ball
- ctx.save();ctx.shadowColor='white';ctx.shadowBlur=15;ctx.beginPath();ctx.arc(ball.x,ball.y,ball.r,0,Math.PI*2);ctx.fillStyle='#f6f4e9';ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='#293746';ctx.lineWidth=3;ctx.stroke();ctx.beginPath();ctx.arc(ball.x,ball.y,8,0,Math.PI*2);ctx.stroke();ctx.restore();
+ // Reifenabrieb, Boostpartikel und Ball-Schatten
+ skids.forEach(s=>{ctx.globalAlpha=s.life*.35;ctx.strokeStyle='#18252b';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(s.x,s.y);ctx.lineTo(s.x-s.dx*1.8,s.y-s.dy*1.8);ctx.stroke()});ctx.globalAlpha=1;
+ particles.forEach(p=>{ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill()});ctx.globalAlpha=1;
+ ctx.beginPath();ctx.ellipse(ball.x+5,ball.y+9,ball.r*1.05,ball.r*.62,0,0,Math.PI*2);ctx.fillStyle='rgba(0,0,0,.28)';ctx.fill();
+ ctx.save();ctx.translate(ball.x,ball.y);ctx.rotate(ballSpin);ctx.shadowColor='white';ctx.shadowBlur=10;ctx.beginPath();ctx.arc(0,0,ball.r,0,Math.PI*2);ctx.fillStyle='#f6f4e9';ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='#293746';ctx.lineWidth=3;ctx.stroke();ctx.beginPath();ctx.moveTo(-ball.r,0);ctx.lineTo(ball.r,0);ctx.moveTo(0,-ball.r);ctx.lineTo(0,ball.r);ctx.stroke();ctx.beginPath();ctx.arc(0,0,8,0,Math.PI*2);ctx.stroke();ctx.restore();
  // Gegnerauto
- if(enemyRespawn<=0){ctx.save();ctx.translate(enemy.x,enemy.y);ctx.rotate(enemy.a);ctx.fillStyle='#f07825';ctx.beginPath();ctx.roundRect(-25,-16,50,32,8);ctx.fill();ctx.fillStyle='#ffd0a5';ctx.beginPath();ctx.roundRect(2,-11,15,22,5);ctx.fill();ctx.fillStyle='#111';[[-17,-19],[12,-19],[-17,14],[12,14]].forEach(p=>ctx.fillRect(p[0],p[1],12,6));ctx.restore()}
+ if(enemyRespawn<=0){ctx.save();ctx.translate(enemy.x,enemy.y);ctx.rotate(enemy.a);ctx.beginPath();ctx.ellipse(0,5,31,20,0,0,Math.PI*2);ctx.fillStyle='rgba(0,0,0,.32)';ctx.fill();ctx.fillStyle='#f07825';ctx.beginPath();ctx.roundRect(-25,-16,50,32,8);ctx.fill();ctx.fillStyle='#ffd0a5';ctx.beginPath();ctx.roundRect(2,-11,15,22,5);ctx.fill();ctx.fillStyle='#111';[[-17,-19],[12,-19],[-17,14],[12,14]].forEach(p=>ctx.fillRect(p[0],p[1],12,6));ctx.restore()}
  // Spielerauto
  ctx.save();ctx.translate(car.x,car.y);ctx.rotate(car.a);
+ ctx.beginPath();ctx.ellipse(0,6,32,21,0,0,Math.PI*2);ctx.fillStyle='rgba(0,0,0,.34)';ctx.fill();
  if(keys[' ']){ctx.fillStyle='#ffb52e';ctx.beginPath();ctx.moveTo(-20,-9);ctx.lineTo(-52,0);ctx.lineTo(-20,9);ctx.fill()}
  ctx.fillStyle=playerRespawn>0?'#9aa7b3':'#087fce';ctx.beginPath();ctx.roundRect(-25,-16,50,32,8);ctx.fill();
  ctx.fillStyle='#a8e7ff';ctx.beginPath();ctx.roundRect(2,-11,15,22,5);ctx.fill();
@@ -73,26 +82,28 @@ function draw(){
 function update(dt){
  if(isGuest)return;
  if(ended)return;if(goalFlash>0){goalFlash=Math.max(0,goalFlash-dt);return}if(demoTimer>0)demoTimer=Math.max(0,demoTimer-dt);if(playerRespawn>0)playerRespawn=Math.max(0,playerRespawn-dt);if(enemyRespawn>0){enemyRespawn-=dt;if(enemyRespawn<=0){enemy={x:700,y:280,a:Math.PI,v:0}}}
- if(keys.ArrowLeft||keys.a)car.a-=3.5*dt;if(keys.ArrowRight||keys.d)car.a+=3.5*dt;
- if(keys.ArrowUp||keys.w)car.v+=420*dt;if(keys.ArrowDown||keys.s)car.v-=260*dt;
+ const steering=0.65+Math.min(1,Math.abs(car.v)/260)*0.75;if(keys.ArrowLeft||keys.a)car.a-=2.55*steering*dt*Math.sign(car.v||1);if(keys.ArrowRight||keys.d)car.a+=2.55*steering*dt*Math.sign(car.v||1);
+ if(keys.ArrowUp||keys.w)car.v+=390*dt;if(keys.ArrowDown||keys.s)car.v-=330*dt;
  if(keys[' ']&&boost>0){car.v+=620*dt;boost=Math.max(0,boost-38*dt)}else boost=Math.min(100,boost+15*dt);
- car.v*=Math.pow(.986,dt*60);car.v=Math.max(-190,Math.min(620,car.v));
+ car.v*=Math.pow(keys.ArrowUp||keys.w?0.992:0.978,dt*60);car.v=Math.max(-190,Math.min(620,car.v));
  car.x+=Math.cos(car.a)*car.v*dt;car.y+=Math.sin(car.a)*car.v*dt;
  car.x=Math.max(60,Math.min(900,car.x));car.y=Math.max(55,Math.min(505,car.y));
  // Gegner-KI oder Online-Spieler steuert das orange Auto
  if(enemyRespawn<=0){if(isHost&&conn&&conn.open){if(remoteInput.ArrowLeft||remoteInput.a)enemy.a-=3.5*dt;if(remoteInput.ArrowRight||remoteInput.d)enemy.a+=3.5*dt;if(remoteInput.ArrowUp||remoteInput.w)enemy.v+=420*dt;if(remoteInput.ArrowDown||remoteInput.s)enemy.v-=260*dt;if(remoteInput[' '])enemy.v+=180*dt;enemy.v*=Math.pow(.986,dt*60);enemy.v=Math.max(-190,Math.min(620,enemy.v));}else{let targetX=ball.x-75,targetY=ball.y;let desired=Math.atan2(targetY-enemy.y,targetX-enemy.x);let diff=Math.atan2(Math.sin(desired-enemy.a),Math.cos(desired-enemy.a));enemy.a+=Math.max(-2.8*dt,Math.min(2.8*dt,diff));enemy.v=Math.min(340,enemy.v+250*dt);enemy.v*=Math.pow(.988,dt*60)}enemy.x+=Math.cos(enemy.a)*enemy.v*dt;enemy.y+=Math.sin(enemy.a)*enemy.v*dt;enemy.x=Math.max(60,Math.min(900,enemy.x));enemy.y=Math.max(55,Math.min(505,enemy.y));}
 
- ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;ball.vx*=Math.pow(.994,dt*60);ball.vy*=Math.pow(.994,dt*60);
- if(ball.y<48||ball.y>512){ball.y=Math.max(48,Math.min(512,ball.y));ball.vy*=-.82}
+ ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;ballSpin+=(Math.hypot(ball.vx,ball.vy)/ball.r)*dt*.035;ball.vx*=Math.pow(.997,dt*60);ball.vy*=Math.pow(.997,dt*60);
+ if(ball.y<48||ball.y>512){ball.y=Math.max(48,Math.min(512,ball.y));ball.vy*=-.78;ball.vx*=.94;cameraShake=Math.max(cameraShake,2)}
  if(ball.x<48||ball.x>912){
   if(ball.y>195&&ball.y<365){let side=ball.x<48?1:0;score[side]++;el('bs').textContent=score[0];el('os').textContent=score[1];resetPositions();return}
-  ball.x=Math.max(48,Math.min(912,ball.x));ball.vx*=-.82
+  ball.x=Math.max(48,Math.min(912,ball.x));ball.vx*=-.78;ball.vy*=.94;cameraShake=Math.max(cameraShake,2)
  }
  // Fahrzeug-Kollisionen und Demolitions
  if(enemyRespawn<=0&&playerRespawn<=0){let ex=enemy.x-car.x,ey=enemy.y-car.y,dist=Math.hypot(ex,ey);if(dist<49){let closing=Math.abs(car.v-enemy.v);if(car.v>300&&closing>260){enemyRespawn=3.2;demoText='DEMOLITION!';demoTimer=1.5;car.v*=.72}else if(enemy.v>300&&closing>300){playerRespawn=2.2;demoText='DU WURDEST DEMOLIERT!';demoTimer=1.5;car.v=0;car.x=270;car.y=280;car.a=0}else{let nx=ex/(dist||1),ny=ey/(dist||1);car.x-=nx*5;car.y-=ny*5;enemy.x+=nx*5;enemy.y+=ny*5;car.v*=.75;enemy.v*=.8}}}
  if(enemyRespawn<=0){let qx=ball.x-enemy.x,qy=ball.y-enemy.y,qd=Math.hypot(qx,qy);if(qd<ball.r+27){let nx=qx/(qd||1),ny=qy/(qd||1);ball.x=enemy.x+nx*(ball.r+28);ball.y=enemy.y+ny*(ball.r+28);ball.vx+=nx*(230+enemy.v*.8)+Math.cos(enemy.a)*enemy.v*.5;ball.vy+=ny*(230+enemy.v*.8)+Math.sin(enemy.a)*enemy.v*.5}}
  let dx=ball.x-car.x,dy=ball.y-car.y,d=Math.hypot(dx,dy);
- if(d<ball.r+27){let nx=dx/(d||1),ny=dy/(d||1);ball.x=car.x+nx*(ball.r+28);ball.y=car.y+ny*(ball.r+28);let power=230+Math.abs(car.v)*1.1;ball.vx+=nx*power+Math.cos(car.a)*Math.max(0,car.v)*.65;ball.vy+=ny*power+Math.sin(car.a)*Math.max(0,car.v)*.65}
+ if(d<ball.r+27){let nx=dx/(d||1),ny=dy/(d||1);ball.x=car.x+nx*(ball.r+28);ball.y=car.y+ny*(ball.r+28);let power=210+Math.abs(car.v)*1.05;ball.vx+=nx*power+Math.cos(car.a)*Math.max(0,car.v)*.72;ball.vy+=ny*power+Math.sin(car.a)*Math.max(0,car.v)*.72;cameraShake=Math.max(cameraShake,Math.min(7,Math.abs(car.v)/100));for(let i=0;i<7;i++)particles.push({x:ball.x,y:ball.y,vx:(Math.random()-.5)*180,vy:(Math.random()-.5)*180,life:.45,color:'#f7e7b0',size:2+Math.random()*3})}
+ if(keys[' ']&&boost>0&&Math.abs(car.v)>100){for(let i=0;i<3;i++)particles.push({x:car.x-Math.cos(car.a)*27,y:car.y-Math.sin(car.a)*27,vx:-Math.cos(car.a)*(80+Math.random()*150)+(Math.random()-.5)*55,vy:-Math.sin(car.a)*(80+Math.random()*150)+(Math.random()-.5)*55,life:.35+Math.random()*.25,color:Math.random()>.5?'#ffb52e':'#55d8ff',size:3+Math.random()*5})}
+ particles.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.96;p.vy*=.96;p.life-=dt});particles=particles.filter(p=>p.life>0).slice(-180);skids.forEach(s=>s.life-=dt*.045);skids=skids.filter(s=>s.life>0).slice(-260);cameraShake=Math.max(0,cameraShake-dt*18);
  time-=dt;if(time<=0){time=0;ended=true}
 }
 let last=performance.now();function loop(now){let dt=Math.min(.04,(now-last)/1000);last=now;if(isGuest){netTick+=dt;if(conn&&conn.open&&netTick>=.05){send({type:'input',keys});netTick=0}}else if(isHost){netTick+=dt;if(conn&&conn.open&&netTick>=.05){send(snapshot());netTick=0}}update(dt);draw();el('clock').textContent=String(Math.floor(time/60)).padStart(2,'0')+':'+String(Math.floor(time%60)).padStart(2,'0');el('boostText').textContent=Math.round(boost)+'%';el('boostFill').style.width=boost+'%';requestAnimationFrame(loop)}
