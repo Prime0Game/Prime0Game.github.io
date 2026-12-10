@@ -20,7 +20,7 @@ small{color:#b6c8d9;display:block;margin-top:12px;line-height:1.5}.hidden{displa
 </style></head>
 <body><main>
 <header><h1>ROCKET <span>ARENA</span></h1><div class="score"><span class="blue">BLUE <b id="bs">0</b></span><span class="orange"><b id="os">0</b> ORANGE</span></div></header>
-<div id="mainMenu" class="menu"><h2>ROCKET ARENA</h2><p>Dein Stadion. Dein Auto. Dein Spiel.</p><button id="playBtn">SPIELEN</button><button id="garageBtn">GARAGE</button><button id="shopBtn">SHOP</button></div><section class="panel hidden" id="gamePanel">
+<div id="mainMenu" class="menu"><h2>ROCKET ARENA</h2><p>Dein Stadion. Dein Auto. Dein Spiel.</p><p class="wallet">🪙 <span id="coinCount">2500</span> Credits</p><button id="playBtn">SPIELEN</button><button id="garageBtn">GARAGE</button><button id="shopBtn">SHOP</button></div><section class="panel hidden" id="gamePanel">
 <div class="meta"><span>SPIELZEIT</span><strong id="clock">02:00</strong><span>BOOST</span></div>
 <canvas id="game" width="960" height="560" aria-label="Spielfeld"></canvas>
 <div class="online"><button id="hostBtn">🌐 RAUM ERSTELLEN</button><input id="roomCode" placeholder="Raumcode eingeben" autocomplete="off"><button id="joinBtn">BEITRETEN</button><button id="cameraBtn" class="camera">🎯 BALL-KAMERA: AUS</button><div class="online-status" id="netStatus">Offline-Modus – spiele gegen die KI.</div></div><div class="meta"><span>Turbo-Energie</span><span id="boostText">100%</span></div><div class="track"><div class="fill" id="boostFill"></div></div>
@@ -78,7 +78,7 @@ function draw(){
  ctx.save();ctx.translate(car.x,car.y);ctx.rotate(car.a);
  ctx.beginPath();ctx.ellipse(0,6,32,21,0,0,Math.PI*2);ctx.fillStyle='rgba(0,0,0,.34)';ctx.fill();
  if(keys[' ']){ctx.fillStyle='#ffb52e';ctx.beginPath();ctx.moveTo(-20,-9);ctx.lineTo(-52,0);ctx.lineTo(-20,9);ctx.fill()}
- ctx.fillStyle=playerRespawn>0?'#9aa7b3':paint;ctx.beginPath();ctx.roundRect(-25,-16,50,32,8);ctx.fill();
+ ctx.fillStyle=playerRespawn>0?'#9aa7b3':paint;const carIndex=carCatalog.findIndex(x=>x[0]===selectedCar);const bodyW=carIndex===3||carIndex===9?56:carIndex===8||carIndex===11?46:50;const bodyH=carIndex===3||carIndex===9?36:32;ctx.beginPath();ctx.roundRect(-bodyW/2,-bodyH/2,bodyW,bodyH,carIndex===2||carIndex===8?14:8);ctx.fill();ctx.fillStyle='rgba(255,255,255,.55)';ctx.fillRect(-7,-bodyH/2+3,3,bodyH-6);
  ctx.fillStyle='#a8e7ff';ctx.beginPath();ctx.roundRect(2,-11,15,22,5);ctx.fill();
  ctx.fillStyle='#101820';[[-17,-19],[12,-19],[-17,14],[12,14]].forEach(p=>ctx.fillRect(p[0],p[1],12,6));
  ctx.fillStyle='#fff';ctx.fillRect(20,-10,4,7);ctx.fillRect(20,3,4,7);ctx.restore();
