@@ -36,6 +36,14 @@ const el=id=>document.getElementById(id);let keys={},score=[0,0],time=120,boost=
 let car,ball,enemy,enemyRespawn=0,playerRespawn=0,demoText='',demoTimer=0;
 let peer=null,conn=null,isHost=false,isGuest=false,remoteInput={},netTick=0,cameraBall=false;
 let particles=[],skids=[],ballSpin=0,cameraShake=0;
+const carCatalog=[["starter","Striker",0,1],["falcon","Falcon GT",450,1.12],["viper","Viper X",650,1.18],["titan","Titan",800,.9],["phantom","Phantom",950,1.08],["blitz","Blitz RS",1100,1.22],["spectre","Spectre",1250,1.14],["inferno","Inferno",1400,1.05],["comet","Comet",1550,1.25],["juggernaut","Juggernaut",1700,.86],["neon","Neon Drift",1850,1.2],["apex","Apex Legend",2200,1.3]];
+let wallet=Number(localStorage.getItem("ra_wallet")||2500),owned=JSON.parse(localStorage.getItem("ra_owned")||'["starter"]'),selectedCar=localStorage.getItem("ra_car")||"starter",paint=localStorage.getItem("ra_paint")||"#087fce";
+const activeCar=()=>carCatalog.find(x=>x[0]===selectedCar)||carCatalog[0];
+function saveGarage(){localStorage.setItem("ra_wallet",wallet);localStorage.setItem("ra_owned",JSON.stringify(owned));localStorage.setItem("ra_car",selectedCar);localStorage.setItem("ra_paint",paint);el("coinCount")&&(el("coinCount").textContent=wallet);el("shopCoins").textContent=wallet}
+function renderGarage(){el("garageCars").innerHTML=carCatalog.filter(x=>owned.includes(x[0])).map(x=>'<div class="car-card"><strong>'+x[1]+'</strong><small>Handling '+Math.round(x[3]*100)+'%</small><button data-select="'+x[0]+'">'+(selectedCar===x[0]?"✓ AUSGEWÄHLT":"AUSWÄHLEN")+'</button></div>').join("");el("garageCars").querySelectorAll("[data-select]").forEach(b=>b.onclick=()=>{selectedCar=b.dataset.select;saveGarage();renderGarage()});el("paintColor").value=paint;el("paintHex").textContent=paint.toUpperCase()}
+function renderShop(){el("shopCars").innerHTML=carCatalog.map(x=>'<div class="car-card"><strong>'+x[1]+'</strong><small>Handling '+Math.round(x[3]*100)+'%</small>'+(owned.includes(x[0])?'<button disabled>✓ GEKAUFT</button>':'<button data-buy="'+x[0]+'">🪙 '+x[2]+' KAUFEN</button>')+'</div>').join("");el("shopCars").querySelectorAll("[data-buy]").forEach(b=>b.onclick=()=>{const x=carCatalog.find(v=>v[0]===b.dataset.buy);if(wallet<x[2]){b.textContent="ZU WENIG CREDITS";return}wallet-=x[2];owned.push(x[0]);saveGarage();renderShop();renderGarage()})}
+function openModal(id){renderGarage();renderShop();el(id).classList.remove("hidden")}
+
 const status=t=>el('netStatus').textContent=t;
 function send(data){if(conn&&conn.open)conn.send(data)}
 function disconnectNet(){if(conn){conn.close();conn=null}if(peer){peer.destroy();peer=null}isHost=false;isGuest=false;remoteInput={};status('Offline-Modus – spiele gegen die KI.')}
@@ -70,7 +78,7 @@ function draw(){
  ctx.save();ctx.translate(car.x,car.y);ctx.rotate(car.a);
  ctx.beginPath();ctx.ellipse(0,6,32,21,0,0,Math.PI*2);ctx.fillStyle='rgba(0,0,0,.34)';ctx.fill();
  if(keys[' ']){ctx.fillStyle='#ffb52e';ctx.beginPath();ctx.moveTo(-20,-9);ctx.lineTo(-52,0);ctx.lineTo(-20,9);ctx.fill()}
- ctx.fillStyle=playerRespawn>0?'#9aa7b3':'#087fce';ctx.beginPath();ctx.roundRect(-25,-16,50,32,8);ctx.fill();
+ ctx.fillStyle=playerRespawn>0?'#9aa7b3':paint;ctx.beginPath();ctx.roundRect(-25,-16,50,32,8);ctx.fill();
  ctx.fillStyle='#a8e7ff';ctx.beginPath();ctx.roundRect(2,-11,15,22,5);ctx.fill();
  ctx.fillStyle='#101820';[[-17,-19],[12,-19],[-17,14],[12,14]].forEach(p=>ctx.fillRect(p[0],p[1],12,6));
  ctx.fillStyle='#fff';ctx.fillRect(20,-10,4,7);ctx.fillRect(20,3,4,7);ctx.restore();
@@ -82,7 +90,7 @@ function draw(){
 function update(dt){
  if(isGuest)return;
  if(ended)return;if(goalFlash>0){goalFlash=Math.max(0,goalFlash-dt);return}if(demoTimer>0)demoTimer=Math.max(0,demoTimer-dt);if(playerRespawn>0)playerRespawn=Math.max(0,playerRespawn-dt);if(enemyRespawn>0){enemyRespawn-=dt;if(enemyRespawn<=0){enemy={x:700,y:280,a:Math.PI,v:0}}}
- const steering=0.65+Math.min(1,Math.abs(car.v)/260)*0.75;if(keys.ArrowLeft||keys.a)car.a-=2.55*steering*dt*Math.sign(car.v||1);if(keys.ArrowRight||keys.d)car.a+=2.55*steering*dt*Math.sign(car.v||1);
+ const steering=(0.65+Math.min(1,Math.abs(car.v)/260)*0.75)*activeCar()[3];if(keys.ArrowLeft||keys.a)car.a-=2.55*steering*dt*Math.sign(car.v||1);if(keys.ArrowRight||keys.d)car.a+=2.55*steering*dt*Math.sign(car.v||1);
  if(keys.ArrowUp||keys.w)car.v+=390*dt;if(keys.ArrowDown||keys.s)car.v-=330*dt;
  if(keys[' ']&&boost>0){car.v+=620*dt;boost=Math.max(0,boost-38*dt)}else boost=Math.min(100,boost+15*dt);
  car.v*=Math.pow(keys.ArrowUp||keys.w?0.992:0.978,dt*60);car.v=Math.max(-190,Math.min(620,car.v));
@@ -94,7 +102,7 @@ function update(dt){
  ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;ballSpin+=(Math.hypot(ball.vx,ball.vy)/ball.r)*dt*.035;ball.vx*=Math.pow(.997,dt*60);ball.vy*=Math.pow(.997,dt*60);
  if(ball.y<48||ball.y>512){ball.y=Math.max(48,Math.min(512,ball.y));ball.vy*=-.78;ball.vx*=.94;cameraShake=Math.max(cameraShake,2)}
  if(ball.x<48||ball.x>912){
-  if(ball.y>195&&ball.y<365){let side=ball.x<48?1:0;score[side]++;el('bs').textContent=score[0];el('os').textContent=score[1];resetPositions();return}
+  if(ball.y>195&&ball.y<365){let side=ball.x<48?1:0;score[side]++;wallet+=50;saveGarage();el('bs').textContent=score[0];el('os').textContent=score[1];resetPositions();return}
   ball.x=Math.max(48,Math.min(912,ball.x));ball.vx*=-.78;ball.vy*=.94;cameraShake=Math.max(cameraShake,2)
  }
  // Fahrzeug-Kollisionen und Demolitions
@@ -109,6 +117,13 @@ function update(dt){
 let last=performance.now();function loop(now){let dt=Math.min(.04,(now-last)/1000);last=now;if(isGuest){netTick+=dt;if(conn&&conn.open&&netTick>=.05){send({type:'input',keys});netTick=0}}else if(isHost){netTick+=dt;if(conn&&conn.open&&netTick>=.05){send(snapshot());netTick=0}}update(dt);draw();el('clock').textContent=String(Math.floor(time/60)).padStart(2,'0')+':'+String(Math.floor(time%60)).padStart(2,'0');el('boostText').textContent=Math.round(boost)+'%';el('boostFill').style.width=boost+'%';requestAnimationFrame(loop)}
 window.addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();keys[e.key]=true});window.addEventListener('keyup',e=>keys[e.key]=false);
 document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true;b.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
-el('restart').addEventListener('click',newGame);el('hostBtn').addEventListener('click',createRoom);el('joinBtn').addEventListener('click',joinRoom);el('cameraBtn').addEventListener('click',()=>{cameraBall=!cameraBall;el('cameraBtn').textContent='🎯 BALL-KAMERA: '+(cameraBall?'AN':'AUS')});newGame();requestAnimationFrame(loop);
+el('restart').addEventListener('click',newGame);
+el('playBtn').addEventListener('click',()=>{el('mainMenu').classList.add('hidden');el('gamePanel').classList.remove('hidden');newGame()});
+el('garageBtn').addEventListener('click',()=>openModal('garageModal'));el('shopBtn').addEventListener('click',()=>openModal('shopModal'));
+el('menuBtn').addEventListener('click',()=>{keys={};el('gamePanel').classList.add('hidden');el('mainMenu').classList.remove('hidden')});
+document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>el(b.dataset.close).classList.add('hidden')));
+el('paintColor').addEventListener('input',e=>{paint=e.target.value;el('paintHex').textContent=paint.toUpperCase()});
+el('savePaint').addEventListener('click',()=>{saveGarage();el('garageModal').classList.add('hidden')});
+saveGarage();el('hostBtn').addEventListener('click',createRoom);el('joinBtn').addEventListener('click',joinRoom);el('cameraBtn').addEventListener('click',()=>{cameraBall=!cameraBall;el('cameraBtn').textContent='🎯 BALL-KAMERA: '+(cameraBall?'AN':'AUS')});newGame();requestAnimationFrame(loop);
 })();
 </script></body></html>
