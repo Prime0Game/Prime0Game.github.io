@@ -56,51 +56,42 @@ document.querySelectorAll('.mode').forEach(b=>b.addEventListener('click',()=>{do
 $('start').addEventListener('click',start);
 let dribbling=false;function shoot(){if(!playing||!playerUser)return;let d=playerUser.position.distanceTo(ball.position);if(d<2.8){dribbling=false;$('dribbleBtn').classList.remove('active');let dir=new THREE.Vector3(17-playerUser.position.x,0,-ball.position.z*.5).normalize();ballVel.addScaledVector(dir,mode==='penalty'?16:12);ballVel.y=mode==='penalty'?2.4:1.1;$('status').textContent='Schuss aufs Tor!'}}
 function pass(){if(!playing||!playerUser)return;let teammate=players.filter(p=>p.userData.team===0&&p!==playerUser).sort((a,b)=>a.position.distanceTo(playerUser.position)-b.position.distanceTo(playerUser.position))[0];if(playerUser.position.distanceTo(ball.position)<2.8){dribbling=false;$('dribbleBtn').classList.remove('active');let dir=teammate?teammate.position.clone().sub(ball.position).normalize():new THREE.Vector3(1,0,0);ballVel.addScaledVector(dir,8);$('status').textContent='Pass gespielt'}}
-// Zuverlässige Tastatur- und Touch-Steuerung: Eingaben global erfassen,
-// damit WASD auch funktionieren, wenn Canvas oder Buttons den Fokus haben.
+// Robuste Steuerung (Tastatur + Touch), auch ohne Canvas-Fokus.
 const movementKeys=new Set(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','shift']);
 function keyName(e){
- const codeMap={KeyW:'w',KeyA:'a',KeyS:'s',KeyD:'d',ArrowUp:'arrowup',ArrowDown:'arrowdown',ArrowLeft:'arrowleft',ArrowRight:'arrowright',ShiftLeft:'shift',ShiftRight:'shift'};
- return codeMap[e.code]||e.key.toLowerCase();
+ const map={KeyW:'w',KeyA:'a',KeyS:'s',KeyD:'d',ArrowUp:'arrowup',ArrowDown:'arrowdown',ArrowLeft:'arrowleft',ArrowRight:'arrowright',ShiftLeft:'shift',ShiftRight:'shift'};
+ return map[e.code]||(e.key||'').toLowerCase();
 }
 function handleKeyDown(e){
  const k=keyName(e);
- if(movementKeys.has(k)){
-  keys[k]=true;
-  if(k.startsWith('arrow')||k==='shift')e.preventDefault();
-  if(playing&&playerUser)$('status').textContent='Steuerung aktiv · '+k.toUpperCase();
- }
- if(e.code==='Space'){e.preventDefault();shoot()}
- if(k==='e'){e.preventDefault();pass()}
+ if(movementKeys.has(k)){keys[k]=true;if(k.startsWith('arrow'))e.preventDefault();}
+ if(e.code==='Space'){e.preventDefault();shoot();}
+ if(k==='e'){e.preventDefault();pass();}
 }
-function handleKeyUp(e){keys[keyName(e)]=false}
-window.addEventListener('keydown',handleKeyDown,{passive:false});
-window.addEventListener('keyup',handleKeyUp);
-document.addEventListener('keydown',handleKeyDown,{passive:false});
-document.addEventListener('keyup',handleKeyUp);
-window.addEventListener('blur',()=>{keys={};dribbling=false;$('dribbleBtn').classList.remove('active');$('sprintBtn').classList.remove('active')});
-root.tabIndex=0;
-renderer.domElement.tabIndex=0;
-function focusGame(){root.focus({preventScroll:true});renderer.domElement.focus({preventScroll:true})}
-root.addEventListener('pointerdown',focusGame);
-$('start').addEventListener('click',()=>setTimeout(focusGame,0));
-document.querySelectorAll('[data-key]').forEach(btn=>{
- const k=btn.dataset.key;
- const down=e=>{e.preventDefault();keys[k]=true;btn.classList.add('active');try{btn.setPointerCapture(e.pointerId)}catch(_){}};
- const up=e=>{e.preventDefault();keys[k]=false;btn.classList.remove('active')};
+function handleKeyUp(e){keys[keyName(e)]=false;}
+window.addEventListener('keydown',handleKeyDown,true);
+window.addEventListener('keyup',handleKeyUp,true);
+window.addEventListener('blur',()=>{keys={};});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)keys={};});
+function bindHoldButton(btn,k){
+ const down=e=>{e.preventDefault();keys[k]=true;btn.classList.add('active');if(btn.setPointerCapture&&e.pointerId!==undefined){try{btn.setPointerCapture(e.pointerId)}catch(_){}}};
+ const up=e=>{if(e)e.preventDefault();keys[k]=false;btn.classList.remove('active');};
  btn.addEventListener('pointerdown',down);
- ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>btn.addEventListener(ev,up));
+ ['pointerup','pointercancel','lostpointercapture','pointerleave'].forEach(ev=>btn.addEventListener(ev,up));
+ btn.addEventListener('touchstart',down,{passive:false});
+ ['touchend','touchcancel'].forEach(ev=>btn.addEventListener(ev,up,{passive:false}));
  btn.addEventListener('contextmenu',e=>e.preventDefault());
-});
+}
+document.querySelectorAll('[data-key]').forEach(btn=>bindHoldButton(btn,btn.dataset.key));
 $('shootBtn').addEventListener('click',shoot);
 $('passBtn').addEventListener('click',pass);
-$('dribbleBtn').addEventListener('pointerdown',()=>{dribbling=true;$('dribbleBtn').classList.add('active');$('status').textContent='Dribbling aktiv'});
-['pointerup','pointerleave','pointercancel'].forEach(ev=>$('dribbleBtn').addEventListener(ev,()=>{$('dribbleBtn').classList.remove('active');dribbling=false}));
-$('sprintBtn').addEventListener('pointerdown',()=>{keys.shift=true;$('sprintBtn').classList.add('active')});
-['pointerup','pointerleave','pointercancel'].forEach(ev=>$('sprintBtn').addEventListener(ev,()=>{keys.shift=false;$('sprintBtn').classList.remove('active')}));
+$('dribbleBtn').addEventListener('pointerdown',()=>{dribbling=true;$('dribbleBtn').classList.add('active')});
+['pointerup','pointerleave','pointercancel','touchend','touchcancel'].forEach(ev=>$('dribbleBtn').addEventListener(ev,()=>{dribbling=false;$('dribbleBtn').classList.remove('active')}));
+bindHoldButton($('sprintBtn'),'shift');
+root.tabIndex=0;
 function moveToward(p,target,speed,dt){let dx=target.x-p.position.x,dz=target.z-p.position.z,d=Math.hypot(dx,dz);if(d>.12){let step=Math.min(d,speed*dt);p.position.x+=dx/d*step;p.position.z+=dz/d*step;p.rotation.y=Math.atan2(dx,dz);p.userData.velocity.set(dx/d*speed,0,dz/d*speed);p.userData.phase+=dt*10}else p.userData.velocity.set(0,0,0)}
 function update(dt){if(!playing)return;time=Math.max(0,time-dt);if(time===0){playing=false;$('status').textContent='Abpfiff · '+score[0]+' : '+score[1];}
-let speed=keys.shift?8:dribbling?3.5:5.2,dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dz=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0),len=Math.hypot(dx,dz)||1;if(playerUser){playerUser.position.x=clamp(playerUser.position.x+dx/len*speed*dt,-16,16);playerUser.position.z=clamp(playerUser.position.z+dz/len*speed*dt,-9,9);if(dx||dz){playerUser.rotation.y=Math.atan2(dx,dz);playerUser.userData.phase+=dt*(keys.shift?17:12)}}
+let speed=keys.shift?8:dribbling?3.5:5.2,dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dz=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0),len=Math.hypot(dx,dz)||1;if(playerUser){if(!playerUser.userData.velocity)playerUser.userData.velocity=new THREE.Vector3();playerUser.position.x=clamp(playerUser.position.x+dx/len*speed*dt,-16,16);playerUser.position.z=clamp(playerUser.position.z+dz/len*speed*dt,-9,9);if(dx||dz){playerUser.rotation.y=Math.atan2(dx,dz);playerUser.userData.phase+=dt*(keys.shift?17:12);playerUser.userData.velocity.set(dx/len*speed,0,dz/len*speed)}else{playerUser.userData.velocity.set(0,0,0)}}
 players.forEach(p=>{if(p===playerUser)return;let target;if(p.userData.team===1&&p.userData.keeper){target=new THREE.Vector3(15.1,0,clamp(ball.position.z+(ballVel.z*.18),-3.8,3.8))}else if(p.userData.team===1){target=new THREE.Vector3(ball.position.x+.8,0,ball.position.z)}else{target=new THREE.Vector3(ball.position.x-1.6,0,ball.position.z+(p.userData.index%2?2:-2))}moveToward(p,target,p.userData.keeper?5.0:(p.userData.team===1?4.15:3.6),dt)});
 let toBall=ball.position.clone().sub(playerUser.position);toBall.y=0;if(dribbling&&toBall.length()<2.6){let front=new THREE.Vector3(Math.sin(playerUser.rotation.y),0,Math.cos(playerUser.rotation.y));let controlPoint=playerUser.position.clone().addScaledVector(front,1.05);controlPoint.y=.3;ball.position.lerp(controlPoint,Math.min(1,dt*11));ballVel.set(front.x*speed*.42,0,front.z*speed*.42)}if(toBall.length()<1.25&&ball.position.y<1.1){ballVel.x+=toBall.x*.12;ballVel.z+=toBall.z*.12;ball.position.x+=toBall.x*.015;ball.position.z+=toBall.z*.015}
 players.forEach(p=>{let v=ball.position.clone().sub(p.position);v.y=0;let distance=v.length();if(distance<.85&&ball.position.y<1){if(p.userData.team===1&&distance<.72&&Math.random()<dt*1.7){ballVel.x+=(p.position.x-ball.position.x)*2.8;ballVel.z+=(p.position.z-ball.position.z)*2.8;$('status').textContent='Gegner erobert den Ball!'}else{ballVel.x+=v.x*.7;ballVel.z+=v.z*.7}}});
