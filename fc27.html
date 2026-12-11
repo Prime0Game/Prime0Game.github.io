@@ -10,7 +10,7 @@
 #touchPad button[data-move="down"]{grid-column:2;grid-row:2}
 #touchPad button[data-move="right"]{grid-column:3;grid-row:2}
 #touchPad button.active{background:#c8ff35;color:#07130e}
-@media(max-width:850px){body.match-fullscreen #touchPad{display:grid;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);left:150px}}
+body.match-fullscreen #touchPad{display:grid;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);left:150px}\nbody.match-fullscreen #joystick{display:block}
 /* Vollbild-Spielansicht */
 #exitMatch{display:none;position:absolute;z-index:20;right:12px;top:12px;padding:10px 14px;border:1px solid #ffffff70;border-radius:10px;background:#07130eea;color:#fff;font-weight:900;touch-action:manipulation}
 body.match-fullscreen{overflow:hidden}
@@ -107,16 +107,25 @@ function joystickEnd(){joyPointer=null;input.x=0;input.z=0;stick.style.transform
 joy.addEventListener('pointerdown',e=>{e.preventDefault();joyPointer=e.pointerId;joy.setPointerCapture(e.pointerId);joystickMove(e.clientX,e.clientY)});
 joy.addEventListener('pointermove',e=>{if(e.pointerId===joyPointer){e.preventDefault();joystickMove(e.clientX,e.clientY)}});
 ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>joy.addEventListener(ev,joystickEnd));
+joy.addEventListener('touchstart',e=>{e.preventDefault();joyPointer='touch';const t=e.changedTouches[0];joystickMove(t.clientX,t.clientY)},{passive:false});
+joy.addEventListener('touchmove',e=>{if(joyPointer==='touch'){e.preventDefault();const t=e.changedTouches[0];joystickMove(t.clientX,t.clientY)}},{passive:false});
+['touchend','touchcancel'].forEach(ev=>joy.addEventListener(ev,e=>{e.preventDefault();joystickEnd()},{passive:false}));
 // Zusätzliche Touch-Flächen als Fallback: links/rechts/hoch/runter gedrückt halten.
 const touchPad=document.createElement('div');touchPad.id='touchPad';touchPad.innerHTML='<button data-move="up">▲</button><button data-move="left">◀</button><button data-move="down">▼</button><button data-move="right">▶</button>';root.appendChild(touchPad);
 const moveKeys={up:'w',down:'s',left:'a',right:'d'};
+const activeTouchKeys=new Set();
 touchPad.querySelectorAll('button').forEach(btn=>{
  const key=moveKeys[btn.dataset.move];
- const down=e=>{e.preventDefault();keys[key]=true;btn.classList.add('active')};
- const up=e=>{e.preventDefault();keys[key]=false;btn.classList.remove('active')};
+ const down=e=>{e.preventDefault();keys[key]=true;activeTouchKeys.add(key);btn.classList.add('active');$('status').textContent='Steuerung: '+btn.textContent+' gedrückt';};
+ const up=e=>{if(e)e.preventDefault();keys[key]=false;activeTouchKeys.delete(key);btn.classList.remove('active')};
  btn.addEventListener('pointerdown',down);
- ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>btn.addEventListener(ev,up));
+ btn.addEventListener('touchstart',down,{passive:false});
+ ['pointerup','pointercancel','lostpointercapture','touchend','touchcancel'].forEach(ev=>btn.addEventListener(ev,up,{passive:false}));
 });
+function releaseTouchMoves(){activeTouchKeys.forEach(k=>keys[k]=false);activeTouchKeys.clear();touchPad.querySelectorAll('button').forEach(b=>b.classList.remove('active'))}
+document.addEventListener('pointerup',releaseTouchMoves);
+document.addEventListener('touchend',releaseTouchMoves,{passive:false});
+document.addEventListener('touchcancel',releaseTouchMoves,{passive:false});
 $('shootBtn').addEventListener('click',shoot);
 $('passBtn').addEventListener('click',pass);
 $('dribbleBtn').addEventListener('pointerdown',e=>{e.preventDefault();dribbling=true;$('dribbleBtn').classList.add('active')});
