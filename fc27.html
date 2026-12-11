@@ -51,19 +51,53 @@ function makePlayer(team,index,keeper=false){
 function makeBall(){let group=new THREE.Group(),sphere=new THREE.Mesh(new THREE.SphereGeometry(.28,24,18),white);sphere.castShadow=true;group.add(sphere);let patchMat=mat(0x171b1b);for(let i=0;i<5;i++){let p=new THREE.Mesh(new THREE.CircleGeometry(.075,5),patchMat);p.position.set(Math.cos(i*1.256)*.24,Math.sin(i*1.256)*.24,.14);group.add(p)}scene.add(group);return group}
 ball=makeBall();
 function resetPositions(){players.forEach(p=>scene.remove(p));players=[];let n=mode==='1v1'||mode==='penalty'?1:mode==='2v2'?2:mode==='3v3'||mode==='street'?3:4;if(mode==='2v1')n=2;for(let i=0;i<n;i++){let p=makePlayer(0,i);p.position.set(-9+i*.6,0,(i-(n-1)/2)*3);p.rotation.y=Math.PI/2;players.push(p)}let en=mode==='2v1'||mode==='penalty'?1:n;for(let i=0;i<en;i++){let p=makePlayer(1,i,mode==='2v1'||mode==='penalty');p.position.set(mode==='2v1'||mode==='penalty'?15:9-i*.5,0,(i-(en-1)/2)*3);p.rotation.y=-Math.PI/2;players.push(p)}playerUser=players.find(p=>p.userData.team===0);ball.position.set(0,.3,0);ballVel.set(0,0,0);camera.position.set(-19,8,7);camera.lookAt(-4,0,0)}
-function start(){score=[0,0];time=mode==='penalty'?30:120;playing=true;$('sa').textContent='0';$('sb').textContent='0';$('nameA').textContent=$('teamA').value.toUpperCase();$('nameB').textContent=$('teamB').value.toUpperCase();$('status').textContent='Anstoß!';resetPositions()}
+function start(){score=[0,0];time=mode==='penalty'?30:120;keys={};playing=true;$('sa').textContent='0';$('sb').textContent='0';$('nameA').textContent=$('teamA').value.toUpperCase();$('nameB').textContent=$('teamB').value.toUpperCase();$('status').textContent='Anstoß!';resetPositions()}
 document.querySelectorAll('.mode').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.mode').forEach(q=>q.classList.remove('active'));b.classList.add('active');mode=b.dataset.mode;resetPositions();$('status').textContent='Modus: '+b.innerText.replace('\n',' ') }));
 $('start').addEventListener('click',start);
 let dribbling=false;function shoot(){if(!playing||!playerUser)return;let d=playerUser.position.distanceTo(ball.position);if(d<2.8){dribbling=false;$('dribbleBtn').classList.remove('active');let dir=new THREE.Vector3(17-playerUser.position.x,0,-ball.position.z*.5).normalize();ballVel.addScaledVector(dir,mode==='penalty'?16:12);ballVel.y=mode==='penalty'?2.4:1.1;$('status').textContent='Schuss aufs Tor!'}}
 function pass(){if(!playing||!playerUser)return;let teammate=players.filter(p=>p.userData.team===0&&p!==playerUser).sort((a,b)=>a.position.distanceTo(playerUser.position)-b.position.distanceTo(playerUser.position))[0];if(playerUser.position.distanceTo(ball.position)<2.8){dribbling=false;$('dribbleBtn').classList.remove('active');let dir=teammate?teammate.position.clone().sub(ball.position).normalize():new THREE.Vector3(1,0,0);ballVel.addScaledVector(dir,8);$('status').textContent='Pass gespielt'}}
-// Zuverlässige Tastatur- und Touch-Steuerung
+// Zuverlässige Tastatur- und Touch-Steuerung: Eingaben global erfassen,
+// damit WASD auch funktionieren, wenn Canvas oder Buttons den Fokus haben.
 const movementKeys=new Set(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','shift']);
-addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(movementKeys.has(k)){keys[k]=true;if(k.startsWith('arrow'))e.preventDefault()}if(e.code==='Space'){e.preventDefault();shoot()}if(k==='e'){e.preventDefault();pass()}});
-addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
-addEventListener('blur',()=>{keys={};dribbling=false;$('dribbleBtn').classList.remove('active');$('sprintBtn').classList.remove('active')});
+function keyName(e){
+ const codeMap={KeyW:'w',KeyA:'a',KeyS:'s',KeyD:'d',ArrowUp:'arrowup',ArrowDown:'arrowdown',ArrowLeft:'arrowleft',ArrowRight:'arrowright',ShiftLeft:'shift',ShiftRight:'shift'};
+ return codeMap[e.code]||e.key.toLowerCase();
+}
+function handleKeyDown(e){
+ const k=keyName(e);
+ if(movementKeys.has(k)){
+  keys[k]=true;
+  if(k.startsWith('arrow')||k==='shift')e.preventDefault();
+  if(playing&&playerUser)$('status').textContent='Steuerung aktiv · '+k.toUpperCase();
+ }
+ if(e.code==='Space'){e.preventDefault();shoot()}
+ if(k==='e'){e.preventDefault();pass()}
+}
+function handleKeyUp(e){keys[keyName(e)]=false}
+window.addEventListener('keydown',handleKeyDown,{passive:false});
+window.addEventListener('keyup',handleKeyUp);
+document.addEventListener('keydown',handleKeyDown,{passive:false});
+document.addEventListener('keyup',handleKeyUp);
+window.addEventListener('blur',()=>{keys={};dribbling=false;$('dribbleBtn').classList.remove('active');$('sprintBtn').classList.remove('active')});
 root.tabIndex=0;
-root.addEventListener('pointerdown',()=>root.focus());
-document.querySelectorAll('[data-key]').forEach(b=>{const k=b.dataset.key;const down=e=>{e.preventDefault();keys[k]=true;try{b.setPointerCapture(e.pointerId)}catch(_){}};const up=e=>{e.preventDefault();keys[k]=false};b.addEventListener('pointerdown',down);['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,up));b.addEventListener('contextmenu',e=>e.preventDefault())});$('shootBtn').addEventListener('click',shoot);$('passBtn').addEventListener('click',pass);$('dribbleBtn').addEventListener('pointerdown',()=>{dribbling=true;$('dribbleBtn').classList.add('active');$('status').textContent='Dribbling aktiv'});['pointerup','pointerleave','pointercancel'].forEach(ev=>$('dribbleBtn').addEventListener(ev,()=>{$('dribbleBtn').classList.remove('active');dribbling=false}));$('sprintBtn').addEventListener('pointerdown',()=>{keys.shift=true;$('sprintBtn').classList.add('active')});['pointerup','pointerleave','pointercancel'].forEach(ev=>$('sprintBtn').addEventListener(ev,()=>{keys.shift=false;$('sprintBtn').classList.remove('active')}));
+renderer.domElement.tabIndex=0;
+function focusGame(){root.focus({preventScroll:true});renderer.domElement.focus({preventScroll:true})}
+root.addEventListener('pointerdown',focusGame);
+$('start').addEventListener('click',()=>setTimeout(focusGame,0));
+document.querySelectorAll('[data-key]').forEach(btn=>{
+ const k=btn.dataset.key;
+ const down=e=>{e.preventDefault();keys[k]=true;btn.classList.add('active');try{btn.setPointerCapture(e.pointerId)}catch(_){}};
+ const up=e=>{e.preventDefault();keys[k]=false;btn.classList.remove('active')};
+ btn.addEventListener('pointerdown',down);
+ ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>btn.addEventListener(ev,up));
+ btn.addEventListener('contextmenu',e=>e.preventDefault());
+});
+$('shootBtn').addEventListener('click',shoot);
+$('passBtn').addEventListener('click',pass);
+$('dribbleBtn').addEventListener('pointerdown',()=>{dribbling=true;$('dribbleBtn').classList.add('active');$('status').textContent='Dribbling aktiv'});
+['pointerup','pointerleave','pointercancel'].forEach(ev=>$('dribbleBtn').addEventListener(ev,()=>{$('dribbleBtn').classList.remove('active');dribbling=false}));
+$('sprintBtn').addEventListener('pointerdown',()=>{keys.shift=true;$('sprintBtn').classList.add('active')});
+['pointerup','pointerleave','pointercancel'].forEach(ev=>$('sprintBtn').addEventListener(ev,()=>{keys.shift=false;$('sprintBtn').classList.remove('active')}));
 function moveToward(p,target,speed,dt){let dx=target.x-p.position.x,dz=target.z-p.position.z,d=Math.hypot(dx,dz);if(d>.12){let step=Math.min(d,speed*dt);p.position.x+=dx/d*step;p.position.z+=dz/d*step;p.rotation.y=Math.atan2(dx,dz);p.userData.velocity.set(dx/d*speed,0,dz/d*speed);p.userData.phase+=dt*10}else p.userData.velocity.set(0,0,0)}
 function update(dt){if(!playing)return;time=Math.max(0,time-dt);if(time===0){playing=false;$('status').textContent='Abpfiff · '+score[0]+' : '+score[1];}
 let speed=keys.shift?8:dribbling?3.5:5.2,dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dz=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0),len=Math.hypot(dx,dz)||1;if(playerUser){playerUser.position.x=clamp(playerUser.position.x+dx/len*speed*dt,-16,16);playerUser.position.z=clamp(playerUser.position.z+dz/len*speed*dt,-9,9);if(dx||dz){playerUser.rotation.y=Math.atan2(dx,dz);playerUser.userData.phase+=dt*(keys.shift?17:12)}}
